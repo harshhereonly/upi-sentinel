@@ -11,3 +11,6 @@ ml/data/raw/
 ml/data/processed/
 ml/artifacts/**/*.joblib
 .DS_Store
+ml/data/sample/
+ml/artifacts/smoke*/
+ml/reports/smoke*/

@@ -34,10 +34,22 @@ cd frontend; npm run dev
 ```
 Open http://localhost:5173 — the page should show "Backend OK · DB connected".
 
+## ML pipeline (Phase 3)
+Put the PaySim CSV at `ml/data/raw/paysim.csv` ([Kaggle](https://www.kaggle.com/datasets/ealaxi/paysim1)), then from `ml/`:
+```powershell
+.venv\Scripts\python -m src.eda                                                # EDA figures + summary -> reports/paysim/eda
+.venv\Scripts\python -m src.train --version v1.0.0 --feature-set behavioural    # deployable model
+.venv\Scripts\python -m src.train --version v1.0.0-balance --feature-set with_balance   # comparison only
+```
+Outputs: `ml/artifacts/<version>/` (model.joblib, iforest.joblib, metadata.json, metrics.json) and
+`ml/reports/<version>/` (model_comparison.md, PR curves, confusion matrix, SHAP plots).
+Smoke test without PaySim (FAKE data, metrics meaningless): `python -m src.make_sample` then
+`python -m src.train --data data/sample/paysim_synthetic_sample.csv --version smoke-synthetic --n-iter 2`.
+
 ## Tests
 ```powershell
 cd backend; npm test
-cd ml; .venv\Scripts\python -m pytest -q service/tests
+cd ml; .venv\Scripts\python -m pytest -q tests service/tests
 ```
 
 ## Status

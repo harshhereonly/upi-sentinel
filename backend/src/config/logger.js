@@ -1,0 +1,4 @@
+const pino = require('pino');
+const env = require('./env');
+
+module.exports = pino({ level: env.NODE_ENV === 'production' ? 'info' : 'debug' });

@@ -49,8 +49,16 @@
   - NOT verified: images not built / stack not run — Docker Desktop engine fails to start on this machine.
     CI has not run yet (repo not pushed to GitHub). Nothing deployed.
 
+- Phase 10 — Final delivery (2026-12-17):
+  - README rewritten as the project front page (features, measured ML results, quick start, Docker, tests, limitations)
+  - docs/ARCHITECTURE.md: system, scoring sequence, predicted-vs-confirmed lifecycle, ML pipeline, data model (Mermaid)
+  - docs/screenshots: 11 captures of the running app (synthetic data, masked VPAs)
+  - docs/INTERVIEW_NOTES.md: resume bullets, pitch, Q&A — all figures as measured
+  - Fixed while capturing: Network page put a full unmasked VPA in the search box; graph labels clipped
+  - Final check: backend 45, frontend 7, ML 7 tests passing; build OK; no secrets in tracked files or history
+
 ## Current phase
-- Awaiting approval to start Phase 10 — Final delivery (README, diagrams, screenshots, resume/interview notes)
+- All 10 phases complete. Open items below need the user (Docker engine, GitHub, license choice).
 
 ## Files created (Phase 3)
 - ml/src/config.py — paths, split fractions, UTF-8 console fix
@@ -120,5 +128,6 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Run `docker compose up --build` once Docker works; push to GitHub to run CI
-- Phase 10: final README, architecture diagrams, screenshots, resume/interview notes
+- Run `docker compose up --build` once Docker Desktop starts (it currently shows an error dialog and quits)
+- Push to GitHub to run CI; choose and add a LICENSE
+- Optional: lazy SHAP for LOW scores (throughput), retrain on representative data (drift)

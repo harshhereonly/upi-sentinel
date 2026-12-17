@@ -11,10 +11,10 @@ const riskColor = (r) => (r == null ? '#475569' : r >= 85 ? '#e11d48' : r >= 60 
 
 /** Ego network: senders on the left, the focus account in the middle, receivers on the right. */
 function EgoGraph({ data, onSelect }) {
-  const W = 760, H = Math.max(320, 34 * Math.max(...['sender', 'receiver'].map((r) => data.nodes.filter((n) => n.role === r).length)) + 60)
+  const W = 900, H = Math.max(320, 34 * Math.max(...['sender', 'receiver'].map((r) => data.nodes.filter((n) => n.role === r).length)) + 60)
   const layout = useMemo(() => {
     const pos = { [data.vpa]: { x: W / 2, y: H / 2 } }
-    for (const [role, x] of [['sender', 120], ['receiver', W - 120]]) {
+    for (const [role, x] of [['sender', 230], ['receiver', W - 230]]) {
       const list = data.nodes.filter((n) => n.role === role)
       list.forEach((n, i) => { pos[n.id] = { x, y: list.length === 1 ? H / 2 : 30 + (i * (H - 60)) / (list.length - 1) } })
     }
@@ -26,8 +26,8 @@ function EgoGraph({ data, onSelect }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Payment network around the selected account">
       <defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b" /></marker></defs>
-      <text x={120} y={14} textAnchor="middle" className="fill-slate-500 text-[11px]">SENDERS → </text>
-      <text x={W - 120} y={14} textAnchor="middle" className="fill-slate-500 text-[11px]">→ RECEIVERS</text>
+      <text x={230} y={14} textAnchor="middle" className="fill-slate-500 text-[11px]">SENDERS →</text>
+      <text x={W - 230} y={14} textAnchor="middle" className="fill-slate-500 text-[11px]">→ RECEIVERS</text>
       {data.edges.map((e, i) => {
         const a = layout[e.from], b = layout[e.to]
         if (!a || !b) return null
@@ -47,10 +47,11 @@ function EgoGraph({ data, onSelect }) {
         const hub = n?.degree && (n.degree.in >= 5 || n.degree.out >= 5)
         return (
           <g key={id} onClick={() => !focus && onSelect(id)} className={focus ? '' : 'cursor-pointer'}>
+            {!focus && n?.degree && <title>{`${maskVpa(id)} — received ${n.degree.in}, sent ${n.degree.out} in this window`}</title>}
             <circle cx={p.x} cy={p.y} r={focus ? 16 : 11} fill={focus ? '#0ea5e9' : '#1e293b'} stroke={hub ? '#f97316' : '#475569'} strokeWidth={hub ? 2.5 : 1.5} />
             <text x={focus ? p.x : p.x + (n.role === 'sender' ? -16 : 16)} y={focus ? p.y + 32 : p.y + 4} textAnchor={focus ? 'middle' : n.role === 'sender' ? 'end' : 'start'}
               className={cx('text-[11px]', focus ? 'fill-sky-300 font-semibold' : 'fill-slate-400')}>
-              {maskVpa(id)}{!focus && n.degree ? ` (in ${n.degree.in} / out ${n.degree.out})` : ''}
+              {maskVpa(id)}
             </text>
           </g>
         )
@@ -63,10 +64,10 @@ export default function Network() {
   const [params, setParams] = useSearchParams()
   const focus = params.get('vpa') || ''
   const [hours, setHours] = useState(24)
-  const [search, setSearch] = useState(focus)
+  const [search, setSearch] = useState('')
   const hubs = useApi(() => analyticsApi.network({ hours }), [hours])
   const ego = useApi(() => (focus ? analyticsApi.ego(focus, { hours: Math.max(hours, 168) }) : Promise.resolve({ data: null })), [focus, hours])
-  const select = (vpa) => { setSearch(vpa); setParams({ vpa }) }
+  const select = (vpa) => { setSearch(''); setParams({ vpa }) }
   const h = hubs.data
 
   const hubTable = (rows, kind) => (

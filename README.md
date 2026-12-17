@@ -46,6 +46,13 @@ Outputs: `ml/artifacts/<version>/` (model.joblib, iforest.joblib, metadata.json,
 Smoke test without PaySim (FAKE data, metrics meaningless): `python -m src.make_sample` then
 `python -m src.train --data data/sample/paysim_synthetic_sample.csv --version smoke-synthetic --n-iter 2`.
 
+## ML service (Phase 4)
+```powershell
+cd ml; $env:MODEL_VERSION="v1.0.0"; .venv\Scripts\python -m uvicorn service.main:app --port 8000
+```
+Endpoints: `GET /health`, `GET /model/info`, `POST /predict`, `POST /predict/batch` — docs at http://127.0.0.1:8000/docs.
+Set `ML_API_KEY` to require header `X-Internal-Key`.
+
 ## Tests
 ```powershell
 cd backend; npm test

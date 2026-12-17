@@ -4,9 +4,15 @@
 - Phase 1 — Project planning (docs/PHASE_1_PLAN.md)
 - Phase 2 — Development environment (verified 2026-12-16)
 
+- Phase 3 — Dataset & ML: trained on full PaySim (6,362,620 rows) on 2026-12-17.
+  v1.0.0 (behavioural, deployable): XGBoost, test PR-AUC 0.5693, ROC-AUC 0.9750; at val-max-F1 threshold
+  precision 0.7992 / recall 0.3803 / F1 0.5153. v1.0.0-balance (comparison only): ~perfect (PR-AUC 0.9999) —
+  balance columns leak the PaySim fraud mechanism; not deployable. See ml/reports/<version>/model_comparison.md.
+- Phase 4 — ML service: FastAPI /health, /model/info, /predict, /predict/batch; SHAP top-5; anomaly score;
+  optional X-Internal-Key; 503 when model missing. Verified with v1.0.0 and 7 pytest tests.
+
 ## Current phase
-- Phase 3 — Dataset & ML: **code complete, real training NOT yet run** (PaySim CSV not downloaded).
-  Pipeline verified end-to-end only on a FAKE synthetic sample; no real metrics exist yet.
+- Awaiting approval to start Phase 5 — Backend
 
 ## Files created (Phase 3)
 - ml/src/config.py — paths, split fractions, UTF-8 console fix
@@ -20,6 +26,9 @@
 - ml/src/make_sample.py — FAKE PaySim-shaped data for smoke tests only
 - ml/tests/test_features.py — leakage test (features unchanged when future rows removed), split test
 
+## Files created (Phase 4)
+- ml/service/predictor.py, ml/service/schemas.py, ml/service/main.py (rewritten), ml/service/tests/test_health.py
+
 ## Files modified
 - .gitignore (sample data, smoke artefacts), README.md, PROJECT_STATUS.md
 
@@ -31,7 +40,11 @@
   seaborn, joblib, jupyter, fastapi, uvicorn, pydantic, pytest, httpx
 
 ## Known issues
-- PaySim CSV missing → run `python -m src.eda` and `python -m src.train` once it is at ml/data/raw/paysim.csv
+- PaySim senders almost never repeat (9,298 of 6.35M) → sender-history features carry little signal in training
+- Behavioural model recall is modest at the high-precision threshold; risk engine must combine rules + anomaly
+- Fraud share differs a lot across splits (val 570 vs test 3,997 frauds) → validation-chosen thresholds are noisy
+- sklearn 1.10 FutureWarning: LogisticRegression `C` deprecated in favour of `alpha` (harmless for now)
+- SHAP contributions are in log-odds units (XGBoost margin), not probability points
 - PaySim senders mostly transact once, so sender-history features may be weak; EDA will confirm
 - Training down-samples legit TRAIN rows (default 10%) → raw probabilities are inflated; thresholds are chosen
   on untouched validation data, and the risk engine must use thresholds, not raw probability
@@ -39,5 +52,4 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Download PaySim, run EDA + both feature-set trainings, review reports, pick v1.0.0
-- Phase 4: FastAPI loads artefacts, /predict with SHAP top features + anomaly score
+- Phase 5: Express auth, Mongo models, transactions + feature builder, ML client with fallback, risk engine, alerts, cases

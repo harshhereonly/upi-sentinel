@@ -1,0 +1,132 @@
+{
+  "rows": 6362620,
+  "columns": [
+    "step",
+    "type",
+    "amount",
+    "nameOrig",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "nameDest",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "isFraud",
+    "isFlaggedFraud"
+  ],
+  "nulls": {
+    "step": 0,
+    "type": 0,
+    "amount": 0,
+    "nameOrig": 0,
+    "oldbalanceOrg": 0,
+    "newbalanceOrig": 0,
+    "nameDest": 0,
+    "oldbalanceDest": 0,
+    "newbalanceDest": 0,
+    "isFraud": 0,
+    "isFlaggedFraud": 0
+  },
+  "exact_duplicates": 0,
+  "step_range": [
+    1,
+    743
+  ],
+  "fraud_count": 8213,
+  "fraud_rate": 0.001290820448180152,
+  "fraud_by_type": {
+    "CASH_IN": {
+      "count": 1399284,
+      "fraud": 0,
+      "rate": 0.0
+    },
+    "CASH_OUT": {
+      "count": 2237500,
+      "fraud": 4116,
+      "rate": 0.0018395530726256983
+    },
+    "DEBIT": {
+      "count": 41432,
+      "fraud": 0,
+      "rate": 0.0
+    },
+    "PAYMENT": {
+      "count": 2151495,
+      "fraud": 0,
+      "rate": 0.0
+    },
+    "TRANSFER": {
+      "count": 532909,
+      "fraud": 4097,
+      "rate": 0.007687991758442811
+    }
+  },
+  "isFlaggedFraud_vs_isFraud": {
+    "0": {
+      "0": 6354407,
+      "1": 0
+    },
+    "1": {
+      "0": 8197,
+      "1": 16
+    }
+  },
+  "amount_by_class": {
+    "0": {
+      "count": 6354407.0,
+      "mean": 178197.0417274075,
+      "std": 596236.9813471773,
+      "min": 0.01,
+      "25%": 13368.395,
+      "50%": 74684.72,
+      "75%": 208364.76,
+      "max": 92445516.64
+    },
+    "1": {
+      "count": 8213.0,
+      "mean": 1467967.2991403872,
+      "std": 2404252.947240169,
+      "min": 0.0,
+      "25%": 127091.33,
+      "50%": 441423.44,
+      "75%": 1517771.48,
+      "max": 10000000.0
+    }
+  },
+  "unique_senders": 6353307,
+  "senders_with_multiple_txns": 9298,
+  "unique_receivers": 2722362,
+  "balance_probe": {
+    "share_dest_balances_both_zero_fraud": 0.49628637525873615,
+    "share_dest_balances_both_zero_legit": 0.36403176567065976,
+    "median_abs_orig_error_fraud": 0.0,
+    "median_abs_orig_error_legit": 69049.31,
+    "median_abs_dest_error_fraud": 9511.69,
+    "median_abs_dest_error_legit": 5123.1
+  },
+  "fraud_rate_by_hour": {
+    "0": 0.004190705016273904,
+    "1": 0.013204972151525211,
+    "2": 0.04125083166999335,
+    "3": 0.16243148978574987,
+    "4": 0.22078968573730862,
+    "5": 0.2230347349177331,
+    "6": 0.10467836257309941,
+    "7": 0.03649310191366266,
+    "8": 0.013672673230540592,
+    "9": 0.0012027455046945872,
+    "10": 0.0008808420380100957,
+    "11": 0.0007264704299628692,
+    "12": 0.0007012564695563673,
+    "13": 0.0007385682022908422,
+    "14": 0.0008029059280841937,
+    "15": 0.0008183620280019007,
+    "16": 0.0007812287709573109,
+    "17": 0.0008023803191791627,
+    "18": 0.0005908607790749153,
+    "19": 0.0005279293130435587,
+    "20": 0.0006140198797965788,
+    "21": 0.0014002889356997006,
+    "22": 0.001804117087712986,
+    "23": 0.002286612344874944
+  }
+}

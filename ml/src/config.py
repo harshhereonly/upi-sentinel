@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Windows consoles default to cp1252; force UTF-8 so log lines with arrows/dashes do not crash.
 if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
 ML_DIR = Path(__file__).resolve().parents[1]
 RAW_DATA = ML_DIR / "data" / "raw" / "paysim.csv"

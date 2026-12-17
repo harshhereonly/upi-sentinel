@@ -13,6 +13,8 @@ const riskConfigSchema = new mongoose.Schema(
       medium: { type: Number, min: 0, max: 100, required: true },
       high: { type: Number, min: 0, max: 100, required: true },
       critical: { type: Number, min: 0, max: 100, required: true },
+      ruleMediumFloor: { type: Number, min: 0, max: 100, default: 50 }, // rule score that forces at least MEDIUM
+      ruleHighFloor: { type: Number, min: 0, max: 101, default: 85 }, // rule score that forces at least HIGH (101 = off)
     },
     rules: {
       velocityWindowMin: { type: Number, min: 1, required: true },

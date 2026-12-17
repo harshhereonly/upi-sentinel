@@ -16,8 +16,14 @@
   25 Vitest tests pass (unit + integration on local Mongo test DB with a stub ML service). Live run with real
   v1.0.0 model: 468 simulated transactions scored, ~56 ms each.
 
+- Domain-shift fix (2026-12-17): v1.1.0 trained without `type` (random forest, test PR-AUC 0.369 vs 0.569 for v1.0.0).
+  Same simulated traffic (440 normal txns) on fresh DBs: HIGH false positives 65 (v1.0.0) -> 0 (v1.1.0).
+  Risk engine gained configurable rule floors (>=50 -> MEDIUM, >=85 -> HIGH). v1.1.0 is the active model.
+- Phase 6 — Frontend: 12 pages wired to real APIs, verified in browser (dashboard, monitoring, detail with SHAP,
+  alert -> case -> CONFIRMED_FRAUD workflow, model analytics, fraud analysis, simulator, users, settings + audit log).
+
 ## Current phase
-- Awaiting decision on the P2P false-positive issue (see Known issues), then Phase 6 — Frontend
+- Awaiting approval to start Phase 7 — Real-time & advanced features
 
 ## Files created (Phase 3)
 - ml/src/config.py — paths, split fractions, UTF-8 console fix
@@ -43,6 +49,13 @@
 - backend/scripts: seed.js, registerModels.js; backend/vitest.config.mjs; backend/tests (unit + integration + helpers)
 - docs/API.md
 
+## Files created (Phase 6)
+- frontend/src/api/endpoints.js, context/AuthContext.jsx, hooks/useApi.js, utils/format.js, routes/ProtectedRoute.jsx
+- frontend/src/components: ui/index.jsx (Card, Button, Field, Badge, Table, Pagination, KPI…), ui/Timeline.jsx,
+  charts/theme.js, layout/AppLayout.jsx
+- frontend/src/pages: AuthPages (Login/Register), Dashboard, Transactions, TransactionDetail, Alerts, Investigations
+  (list + CaseDetail), FraudAnalysis, ModelAnalytics, Simulator, Users, Settings
+
 ## Files modified
 - .gitignore (sample data, smoke artefacts), README.md, PROJECT_STATUS.md
 
@@ -55,9 +68,13 @@
   seaborn, joblib, jupyter, fastapi, uvicorn, pydantic, pytest, httpx
 
 ## Known issues
-- **Domain shift (important):** UPI P2P is mapped to PaySim TRANSFER. In PaySim, TRANSFER to a never-seen receiver is the
-  simulator's fraud pattern, so ordinary P2P payments to new contacts score ~0.98. Measured on simulated 'normal' traffic:
-  35% flagged HIGH on an empty DB, falling to 7% after ~450 transactions of history. Needs an ML-side decision.
+- Domain shift (resolved by v1.1.0): v1.0.0 learned "TRANSFER = suspicious" from PaySim and flagged ~15–35% of normal P2P.
+  v1.1.0 trades offline PR-AUC (0.569 -> 0.369) for no HIGH false positives on simulated normal traffic.
+- Isolation Forest anomaly score saturates near 1.0 for most simulated traffic (fit on PaySim's distribution) — this is
+  drift; Phase 7 drift monitoring should surface it. It currently adds a near-constant ~15 points.
+- With v1.1.0, a fan-out burst alone (single rule) stays LOW by design; velocity+fan-out reaches MEDIUM (no alert)
+- Simulator 'normal' scenario is unrealistically busy (40 users), so FAN_OUT fires on ~5–15% of it (MEDIUM, no alert)
+- Transaction 'Model inputs' panel shows `type` even though v1.1.0 ignores it (the backend always computes it)
 - Unknown /api routes return 401 (not 404) to anonymous callers — routes are hidden behind auth by design
 - Jest replaced by Vitest: Jest's VM sandbox breaks the MongoDB 7.9 driver handshake with MongoDB 9 servers
 - Rate limiting uses an in-memory store (single instance only) until Redis in Phase 7
@@ -73,4 +90,4 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Decide P2P domain-shift fix, then Phase 6: React layout, auth pages, dashboard, transactions, alerts, cases, model analytics
+- Phase 7: Socket.IO live updates, Redis (Socket.IO adapter + rate-limit store), drift monitoring (PSI), graph analysis

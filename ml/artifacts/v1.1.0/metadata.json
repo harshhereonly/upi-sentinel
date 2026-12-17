@@ -1,0 +1,86 @@
+{
+  "version": "v1.1.0",
+  "algorithm": "random_forest",
+  "feature_set": "behavioural_no_type",
+  "features": [
+    "log_amount",
+    "hour_of_day",
+    "sender_prev_txn_count",
+    "sender_prev_mean_amount_log",
+    "amount_to_sender_mean",
+    "hours_since_sender_last_txn",
+    "is_new_receiver_for_sender",
+    "receiver_prev_in_count",
+    "receiver_prev_in_amount_log"
+  ],
+  "feature_spec": {
+    "log_amount": "ln(1 + amount)",
+    "hour_of_day": "hour of day of the transaction (PaySim: step % 24)",
+    "sender_prev_txn_count": "number of earlier transactions by the same sender",
+    "sender_prev_mean_amount_log": "ln(1 + mean amount of sender's earlier transactions); 0 if none",
+    "amount_to_sender_mean": "amount / mean of sender's earlier amounts, capped at 1000; -1 if no history",
+    "hours_since_sender_last_txn": "hours since sender's previous transaction; -1 if none",
+    "is_new_receiver_for_sender": "1 if sender never paid this receiver before",
+    "receiver_prev_in_count": "number of earlier transactions received by the receiver",
+    "receiver_prev_in_amount_log": "ln(1 + total amount the receiver received earlier)"
+  },
+  "type_categories": [
+    "CASH_IN",
+    "CASH_OUT",
+    "DEBIT",
+    "PAYMENT",
+    "TRANSFER"
+  ],
+  "threshold": 0.9378591233096444,
+  "threshold_high_recall": 0.37979704042603046,
+  "threshold_policy": "max F1 on validation; high_recall = highest threshold reaching target recall on validation",
+  "probability_note": "Trained with legit rows down-sampled to 0.1 and class weighting, so raw probabilities are inflated vs true base rate; use thresholds, not raw probability, as cut-offs.",
+  "anomaly_normalisation": {
+    "p1": 0.40683860623209656,
+    "p99": 0.6283612214286102
+  },
+  "trained_at": "2026-12-17T07:09:31.984671+00:00",
+  "dataset": {
+    "path": "C:\\Users\\harsh\\OneDrive\\Desktop\\projects\\UPI Transaction Fraud Detection System\\ml\\data\\raw\\paysim.csv",
+    "sha256": "16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b",
+    "cleaning": {
+      "rows_in": 6362620,
+      "null_counts": {},
+      "exact_duplicates": 0,
+      "rows_out": 6362604
+    }
+  },
+  "split": {
+    "train_last_step": 322,
+    "val_last_step": 377,
+    "train": {
+      "rows": 4433700,
+      "fraud": 3630
+    },
+    "val": {
+      "rows": 973173,
+      "fraud": 570
+    },
+    "test": {
+      "rows": 955731,
+      "fraud": 3997
+    },
+    "train_fit_rows_after_legit_downsampling": 446176
+  },
+  "global_feature_importance": {
+    "log_amount": 0.18839059148485449,
+    "hour_of_day": 0.13131972805853195,
+    "receiver_prev_in_amount_log": 0.0722363314449226,
+    "receiver_prev_in_count": 0.04354412648375419,
+    "sender_prev_mean_amount_log": 0.00016382192421838932,
+    "hours_since_sender_last_txn": 0.0001506823239127054,
+    "sender_prev_txn_count": 7.761642596689425e-05,
+    "amount_to_sender_mean": 7.03298418007475e-05,
+    "is_new_receiver_for_sender": 0.0
+  },
+  "env": {
+    "python": "3.12.10",
+    "sklearn": "1.10.0",
+    "xgboost": "3.4.1"
+  }
+}

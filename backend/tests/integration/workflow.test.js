@@ -65,8 +65,8 @@ describe('transaction → alert → case workflow', () => {
     const t = last.body.data.transaction;
     expect(t.features.sender_prev_txn_count).toBe(4);
     expect(t.assessment.triggeredRules.map((r) => r.code)).toEqual(expect.arrayContaining(['VELOCITY_BURST', 'FAN_OUT']));
-    // Rules alone (model says low) must not reach HIGH.
-    expect(['LOW', 'MEDIUM']).toContain(t.assessment.riskLevel);
+    // Two rules (55 pts) with a quiet model -> MEDIUM: reviewed, but not alerted.
+    expect(t.assessment.riskLevel).toBe('MEDIUM');
   });
 
   it('lists with filters, pagination and analysis endpoint', async () => {

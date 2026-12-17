@@ -11,7 +11,7 @@ const lvl = z.number().min(1).max(100);
 const pos = z.number().int().min(1).max(1440);
 const schema = z.object({
   weights: z.object({ ml: w, anomaly: w, rules: w }).partial().optional(),
-  levels: z.object({ medium: lvl, high: lvl, critical: lvl }).partial().optional(),
+  levels: z.object({ medium: lvl, high: lvl, critical: lvl, ruleMediumFloor: lvl, ruleHighFloor: z.number().min(1).max(101) }).partial().optional(),
   rules: z.object({
     velocityWindowMin: pos, velocityMaxTxns: z.number().int().min(2).max(100),
     fanOutWindowMin: pos, fanOutMaxReceivers: z.number().int().min(2).max(100),

@@ -23,6 +23,6 @@ async function ensureUser(name, email, password, role) {
   await ensureUser('Demo Analyst', env.SEED_ANALYST_EMAIL, env.SEED_ANALYST_PASSWORD, 'ANALYST');
   await getActiveRiskConfig();
   console.log('risk config ready');
-  await registerModels(process.env.MODEL_VERSION || 'v1.0.0');
+  await registerModels(process.env.MODEL_VERSION || 'v1.1.0');
   await mongoose.disconnect();
 })().catch((e) => { console.error(e); process.exit(1); });

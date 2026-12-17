@@ -32,13 +32,14 @@ cd backend;  npm run dev
 cd ml;       .venv\Scripts\python -m uvicorn service.main:app --reload --port 8000
 cd frontend; npm run dev
 ```
-Open http://localhost:5173 — the page should show "Backend OK · DB connected".
+Open http://localhost:5173 and sign in with the demo accounts from `backend/.env` (after `npm run seed`).
 
 ## ML pipeline (Phase 3)
 Put the PaySim CSV at `ml/data/raw/paysim.csv` ([Kaggle](https://www.kaggle.com/datasets/ealaxi/paysim1)), then from `ml/`:
 ```powershell
 .venv\Scripts\python -m src.eda                                                # EDA figures + summary -> reports/paysim/eda
-.venv\Scripts\python -m src.train --version v1.0.0 --feature-set behavioural    # deployable model
+.venv\Scripts\python -m src.train --version v1.1.0 --feature-set behavioural_no_type  # active model
+.venv\Scripts\python -m src.train --version v1.0.0 --feature-set behavioural    # earlier model (P2P false positives)
 .venv\Scripts\python -m src.train --version v1.0.0-balance --feature-set with_balance   # comparison only
 ```
 Outputs: `ml/artifacts/<version>/` (model.joblib, iforest.joblib, metadata.json, metrics.json) and
@@ -48,7 +49,7 @@ Smoke test without PaySim (FAKE data, metrics meaningless): `python -m src.make_
 
 ## ML service (Phase 4)
 ```powershell
-cd ml; $env:MODEL_VERSION="v1.0.0"; .venv\Scripts\python -m uvicorn service.main:app --port 8000
+cd ml; $env:MODEL_VERSION="v1.1.0"; .venv\Scripts\python -m uvicorn service.main:app --port 8000
 ```
 Endpoints: `GET /health`, `GET /model/info`, `POST /predict`, `POST /predict/batch` — docs at http://127.0.0.1:8000/docs.
 Set `ML_API_KEY` to require header `X-Internal-Key`.

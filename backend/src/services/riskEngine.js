@@ -14,6 +14,12 @@ function mlComponent(p, thr, highRecallThr) {
   return 0.6 * (p / Math.max(lo, 1e-9));
 }
 
+function ruleFloor(ruleScore, levels) {
+  if (ruleScore >= (levels.ruleHighFloor ?? 85)) return 'HIGH';
+  if (ruleScore >= (levels.ruleMediumFloor ?? 50)) return 'MEDIUM';
+  return 'LOW';
+}
+
 function levelFor(score, levels) {
   if (score >= levels.critical) return 'CRITICAL';
   if (score >= levels.high) return 'HIGH';
@@ -36,7 +42,8 @@ function combine({ ml, rules, cfg }) {
   if (!ml) {
     // Fallback: rules only, and never below MEDIUM — an unscored payment needs human review, not a silent pass.
     const riskScore = round(Math.max(levels.medium, rules.ruleScore));
-    return { riskScore, riskLevel: levelFor(riskScore, levels), mlComponent: null, mlStatus: 'UNAVAILABLE' };
+    const riskLevel = maxLevel(levelFor(riskScore, levels), ruleFloor(rules.ruleScore, levels));
+    return { riskScore, riskLevel, mlComponent: null, mlStatus: 'UNAVAILABLE' };
   }
 
   const mlc = mlComponent(ml.fraud_probability, ml.threshold, ml.threshold_high_recall ?? ml.threshold);
@@ -46,7 +53,10 @@ function combine({ ml, rules, cfg }) {
   let riskLevel = levelFor(riskScore, levels);
   // A model score above its validated threshold is always at least HIGH, whatever the other signals say.
   if (ml.fraud_probability >= ml.threshold) riskLevel = maxLevel(riskLevel, 'HIGH');
+  // Strong behavioural evidence is never averaged away by a quiet model. One rule (max 30 pts) cannot reach
+  // either floor; MEDIUM needs at least two rules, HIGH needs three or more independent patterns.
+  riskLevel = maxLevel(riskLevel, ruleFloor(rules.ruleScore, levels));
   return { riskScore, riskLevel, mlComponent: round(mlc, 4), mlStatus: 'OK' };
 }
 
-module.exports = { combine, mlComponent, levelFor };
+module.exports = { combine, mlComponent, levelFor, ruleFloor };

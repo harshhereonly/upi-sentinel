@@ -1,7 +1,7 @@
 """UPI Sentinel ML inference service (internal — only the Express backend should call it).
 
 Env:
-  MODEL_VERSION   artefact folder under ml/artifacts (default v1.0.0)
+  MODEL_VERSION   artefact folder under ml/artifacts (default v1.1.0)
   MODEL_DIR       full path override (used by tests)
   ML_API_KEY      if set, requests must send header X-Internal-Key with this value
 """
@@ -24,7 +24,7 @@ state: dict = {"bundle": None, "error": None}
 
 
 def model_dir() -> Path:
-    return Path(os.getenv("MODEL_DIR") or ARTIFACTS_DIR / os.getenv("MODEL_VERSION", "v1.0.0"))
+    return Path(os.getenv("MODEL_DIR") or ARTIFACTS_DIR / os.getenv("MODEL_VERSION", "v1.1.0"))
 
 
 @asynccontextmanager

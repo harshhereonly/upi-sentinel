@@ -4,7 +4,7 @@ const RiskConfig = require('../models/RiskConfig');
 // Admins can change them via PUT /api/settings/risk; every change is versioned and audited.
 const DEFAULT_RISK_CONFIG = {
   weights: { ml: 0.6, anomaly: 0.15, rules: 0.25 },
-  levels: { medium: 30, high: 60, critical: 85 },
+  levels: { medium: 30, high: 60, critical: 85, ruleMediumFloor: 50, ruleHighFloor: 85 },
   rules: {
     velocityWindowMin: 10,
     velocityMaxTxns: 5,

@@ -35,9 +35,13 @@ BALANCE_NUMERIC = [
     "dest_zero_before_and_after",
 ]
 
+# name -> (numeric features, categorical features)
 FEATURE_SETS = {
-    "behavioural": BEHAVIOURAL_NUMERIC,
-    "with_balance": BEHAVIOURAL_NUMERIC + BALANCE_NUMERIC,
+    "behavioural": (BEHAVIOURAL_NUMERIC, CATEGORICAL),
+    # Drops `type`: in PaySim, TRANSFER/CASH_OUT are the only types that ever contain fraud, so the model learns
+    # "TRANSFER = suspicious". UPI P2P maps to TRANSFER, which made everyday P2P payments score ~0.98 (domain shift).
+    "behavioural_no_type": (BEHAVIOURAL_NUMERIC, []),
+    "with_balance": (BEHAVIOURAL_NUMERIC + BALANCE_NUMERIC, CATEGORICAL),
 }
 
 FEATURE_SPEC = {

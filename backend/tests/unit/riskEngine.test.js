@@ -19,9 +19,13 @@ describe('riskEngine', () => {
     expect(['HIGH', 'CRITICAL']).toContain(combine({ ml: ml(0.991, 0), rules: noRules, cfg }).riskLevel);
   });
 
-  it('rules alone cannot reach HIGH', () => {
-    const r = combine({ ml: ml(0.0, 1), rules: { ruleScore: 100, triggeredRules: [] }, cfg });
-    expect(['LOW', 'MEDIUM']).toContain(r.riskLevel);
+  it('a single rule (max 30 pts) cannot reach MEDIUM or HIGH when the model is quiet', () => {
+    expect(combine({ ml: ml(0.0, 0), rules: { ruleScore: 30, triggeredRules: [] }, cfg }).riskLevel).toBe('LOW');
+  });
+
+  it('two rules force at least MEDIUM, three or more independent patterns force HIGH', () => {
+    expect(combine({ ml: ml(0.0, 0), rules: { ruleScore: 55, triggeredRules: [] }, cfg }).riskLevel).toBe('MEDIUM');
+    expect(combine({ ml: ml(0.0, 0), rules: { ruleScore: 85, triggeredRules: [] }, cfg }).riskLevel).toBe('HIGH');
   });
 
   it('ML unavailable falls back to rules with a MEDIUM floor', () => {

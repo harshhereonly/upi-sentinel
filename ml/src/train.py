@@ -9,6 +9,7 @@ Usage:
   python -m src.train --version v1.0.0-balance --feature-set with_balance
 """
 import argparse
+import warnings
 import json
 import platform
 import time
@@ -35,21 +36,22 @@ from . import evaluate as ev
 from .config import ARTIFACTS_DIR, RANDOM_STATE, RAW_DATA, REPORTS_DIR, TARGET, TRAIN_FRAC, VAL_FRAC
 from .data import clean_paysim, file_sha256, load_paysim
 from .explain import shap_report
-from .features import CATEGORICAL, FEATURE_SETS, FEATURE_SPEC, TYPE_CATEGORIES, build_features, chronological_split
+
+warnings.filterwarnings("ignore", message=".*'C' was deprecated.*", category=FutureWarning)
+from .features import FEATURE_SETS, FEATURE_SPEC, TYPE_CATEGORIES, build_features, chronological_split
 
 
-def make_preprocessor(numeric):
+def make_preprocessor(numeric, categorical):
     # Scaling matters for Logistic Regression; trees ignore it. One shared preprocessor keeps
     # the saved pipeline self-contained: FastAPI passes raw feature columns, the pipeline does the rest.
-    return ColumnTransformer(
-        [("num", StandardScaler(), numeric),
-         ("cat", OneHotEncoder(categories=[TYPE_CATEGORIES], handle_unknown="ignore"), CATEGORICAL)],
-        verbose_feature_names_out=False,
-    )
+    parts = [("num", StandardScaler(), numeric)]
+    if categorical:
+        parts.append(("cat", OneHotEncoder(categories=[TYPE_CATEGORIES], handle_unknown="ignore"), categorical))
+    return ColumnTransformer(parts, verbose_feature_names_out=False)
 
 
-def candidates(numeric, pos_weight):
-    pre = lambda: make_preprocessor(numeric)  # noqa: E731
+def candidates(numeric, categorical, pos_weight):
+    pre = lambda: make_preprocessor(numeric, categorical)  # noqa: E731
     return {
         "logistic_regression": (
             Pipeline([("pre", pre()), ("clf", LogisticRegression(max_iter=3000, class_weight="balanced"))]),
@@ -106,8 +108,8 @@ def main():
     args = ap.parse_args()
 
     t0 = time.time()
-    numeric = FEATURE_SETS[args.feature_set]
-    features = numeric + CATEGORICAL
+    numeric, categorical = FEATURE_SETS[args.feature_set]
+    features = numeric + categorical
     art = ARTIFACTS_DIR / args.version
     rep = REPORTS_DIR / args.version
     art.mkdir(parents=True, exist_ok=True); rep.mkdir(parents=True, exist_ok=True)
@@ -128,7 +130,7 @@ def main():
     X_te, y_te = test[features], test[TARGET].to_numpy()
     pos_weight = float((y_tr == 0).sum() / max((y_tr == 1).sum(), 1))
 
-    cands = candidates(numeric, pos_weight)
+    cands = candidates(numeric, categorical, pos_weight)
     if args.models != "all":
         cands = {k: v for k, v in cands.items() if k in args.models.split(",")}
 
@@ -168,7 +170,7 @@ def main():
     print("[6/7] Isolation Forest (fit on legit train rows only)")
     legit = train_fit[train_fit[TARGET] == 0][features]
     legit = legit.sample(min(len(legit), 200_000), random_state=RANDOM_STATE)
-    iforest = Pipeline([("pre", make_preprocessor(numeric)),
+    iforest = Pipeline([("pre", make_preprocessor(numeric, categorical)),
                         ("iforest", IsolationForest(n_estimators=200, random_state=RANDOM_STATE, n_jobs=-1))])
     iforest.fit(legit)
     raw_tr = -iforest.score_samples(legit)  # higher = more anomalous

@@ -140,5 +140,5 @@ The analysis endpoint returns `{ transaction, assessment, features, senderHistor
 - **Hybrid score:** `riskScore = 100 × (0.6·mlComponent + 0.15·anomaly + 0.25·ruleScore/100)`. The weights are configurable.
 - **Levels:** LOW < 30 ≤ MEDIUM < 60 ≤ HIGH < 85 ≤ CRITICAL.
 - **Model override:** a model score above its threshold is always at least HIGH.
-- **Rules alone** cannot reach HIGH.
+- **Rule floors:** rule score ≥ 50 (two or more rules) forces at least MEDIUM; ≥ 85 (three or more independent patterns) forces at least HIGH. A single rule (max 30 points) can never raise the level on its own. Both floors are configurable (`levels.ruleMediumFloor`, `levels.ruleHighFloor`).
 - **ML down:** scoring uses rules only, the level is never below MEDIUM, `mlStatus=UNAVAILABLE`, and a MODEL_UNAVAILABLE alert is raised.

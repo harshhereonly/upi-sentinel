@@ -9,7 +9,9 @@ const schema = z.object({
   CLIENT_ORIGIN: z.string().url(),
   ML_SERVICE_URL: z.string().url(),
   ML_TIMEOUT_MS: z.coerce.number().int().positive().default(1500),
-  ML_API_KEY: z.string().optional(),
+  ML_API_KEY: z.string().optional().or(z.literal('').transform(() => undefined)),
+  // Optional. When set: Socket.IO Redis adapter (multi-instance broadcast) + shared rate-limit store.
+  REDIS_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('8h'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),

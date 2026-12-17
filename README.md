@@ -69,3 +69,14 @@ cd ml; .venv\Scripts\python -m pytest -q tests service/tests
 
 ## Status
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) and the plan in [docs/PHASE_1_PLAN.md](docs/PHASE_1_PLAN.md).
+
+
+## Real-time, drift and network analysis (Phase 7)
+- Live updates use Socket.IO on the backend port; the header shows **LIVE** when connected. New HIGH/CRITICAL alerts pop a toast.
+- Optional Redis: set `REDIS_URL=redis://127.0.0.1:6379` in `backend/.env` for multi-instance broadcast and shared rate limits.
+- Drift monitoring needs the training reference once per model version:
+  ```powershell
+  cd ml; .venv\Scripts\python -m src.reference --version v1.1.0
+  ```
+  Then see **Model Analytics → Drift monitoring (PSI)**.
+- **Network Analysis** lists fan-in / fan-out hubs; click one to see its payment graph.

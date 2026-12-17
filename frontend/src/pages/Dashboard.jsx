@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Activity, ShieldAlert, ShieldCheck, AlertTriangle, Bell, FolderSearch } from 'lucide-react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import useApi from '../hooks/useApi'
+import { useLiveRefresh } from '../context/SocketContext'
 import { alertApi, analyticsApi, txnApi } from '../api/endpoints'
 import { Badge, Card, DataState, KpiCard, Notice, PageHeader, RiskScore, Select, Table } from '../components/ui'
 import { axis, grid, tooltip, SERIES } from '../components/charts/theme'
@@ -17,6 +18,10 @@ export default function Dashboard() {
   const perf = useApi(() => analyticsApi.modelPerformance(), [])
   const recentTx = useApi(() => txnApi.list({ limit: 8 }), [])
   const recentAlerts = useApi(() => alertApi.list({ limit: 6, status: 'OPEN,ACKNOWLEDGED,ESCALATED' }), [])
+  // Live: refresh KPIs, charts and lists when transactions/alerts/cases change (throttled).
+  useLiveRefresh(['transaction:new', 'alert:new', 'alert:updated', 'case:updated'], () => {
+    for (const r of [overview, trends, dist, recentTx, recentAlerts]) r.reload({ silent: true })
+  })
   const o = overview.data
   const test = perf.data?.activeModel?.offlineTest?.at_val_max_f1_threshold
 

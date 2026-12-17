@@ -8,6 +8,7 @@ import TransactionDetail from './pages/TransactionDetail'
 import Alerts from './pages/Alerts'
 import { Investigations, CaseDetail } from './pages/Investigations'
 import FraudAnalysis from './pages/FraudAnalysis'
+import Network from './pages/Network'
 import ModelAnalytics from './pages/ModelAnalytics'
 import Simulator from './pages/Simulator'
 import Users from './pages/Users'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="cases" element={<Investigations />} />
           <Route path="cases/:id" element={<CaseDetail />} />
           <Route path="fraud-analysis" element={<FraudAnalysis />} />
+          <Route path="network" element={<Network />} />
           <Route path="models" element={<ModelAnalytics />} />
           <Route path="simulator" element={<Simulator />} />
           <Route path="settings" element={<Settings />} />

@@ -50,6 +50,7 @@ function fail(reason) {
 
 const predict = (features) => call('/predict', { method: 'POST', body: features });
 const modelInfo = () => call('/model/info');
+const modelReference = () => call('/model/reference');
 
 async function health() {
   try {
@@ -62,4 +63,4 @@ async function health() {
 
 const resetBreaker = () => { breaker.failures = 0; breaker.openUntil = 0; };
 
-module.exports = { predict, modelInfo, health, resetBreaker, MlUnavailableError };
+module.exports = { predict, modelInfo, modelReference, health, resetBreaker, MlUnavailableError };

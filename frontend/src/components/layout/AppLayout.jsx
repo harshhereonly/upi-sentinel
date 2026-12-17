@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
-  LayoutDashboard, ArrowLeftRight, ShieldAlert, Bell, FolderSearch, BrainCircuit, Users, Settings, PlayCircle, LogOut, Menu, X, Shield,
+  LayoutDashboard, Share2, ArrowLeftRight, ShieldAlert, Bell, FolderSearch, BrainCircuit, Users, Settings, PlayCircle, LogOut, Menu, X, Shield,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useSocket } from '../../context/SocketContext'
+import Toasts from './Toasts'
 import { cx } from '../ui'
 
 const NAV = [
@@ -12,6 +14,7 @@ const NAV = [
   { to: '/alerts', label: 'Alerts', icon: Bell },
   { to: '/cases', label: 'Investigations', icon: FolderSearch },
   { to: '/fraud-analysis', label: 'Fraud Analysis', icon: ShieldAlert },
+  { to: '/network', label: 'Network Analysis', icon: Share2 },
   { to: '/models', label: 'Model Analytics', icon: BrainCircuit },
   { to: '/simulator', label: 'Simulator', icon: PlayCircle },
   { to: '/users', label: 'Users', icon: Users, admin: true },
@@ -21,6 +24,7 @@ const NAV = [
 export default function AppLayout() {
   const { user, logout, isAdmin } = useAuth()
   const [open, setOpen] = useState(false)
+  const { connected } = useSocket()
 
   const nav = (
     <nav className="flex flex-col gap-0.5 px-3">
@@ -63,7 +67,12 @@ export default function AppLayout() {
           <button className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 lg:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <span className="hidden rounded-md border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 text-[11px] font-medium text-amber-300 sm:inline">SYNTHETIC DATA</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden rounded-md border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 text-[11px] font-medium text-amber-300 sm:inline">SYNTHETIC DATA</span>
+            <span className={cx('flex items-center gap-1.5 text-[11px]', connected ? 'text-emerald-400' : 'text-slate-500')} title={connected ? 'Receiving live updates' : 'Live updates disconnected'}>
+              <span className={cx('h-2 w-2 rounded-full', connected ? 'animate-pulse bg-emerald-400' : 'bg-slate-600')} />{connected ? 'LIVE' : 'OFFLINE'}
+            </span>
+          </div>
           <div className="flex items-center gap-3">
             <div className="text-right">
               <p className="text-sm text-slate-200">{user?.name}</p>
@@ -75,6 +84,7 @@ export default function AppLayout() {
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 lg:p-8"><Outlet /></main>
+        <Toasts />
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import useApi from '../hooks/useApi'
+import { useLiveRefresh } from '../context/SocketContext'
 import { caseApi, userApi } from '../api/endpoints'
 import { errorMessage } from '../api/client'
 import { Badge, Button, Card, DataState, Field, Notice, PageHeader, Pagination, Select, Stat, Table, Textarea } from '../components/ui'
@@ -13,6 +14,7 @@ export function Investigations() {
   const [status, setStatus] = useState('OPEN,IN_PROGRESS,PENDING_REVIEW')
   const [page, setPage] = useState(1)
   const res = useApi(() => caseApi.list({ ...(status && { status }), page, limit: 20 }), [status, page])
+  useLiveRefresh(['case:updated'], () => res.reload({ silent: true }))
   return (
     <>
       <PageHeader title="Investigation centre" subtitle="Cases group related alerts. Closing a case records the final disposition — the only source of confirmed fraud." />

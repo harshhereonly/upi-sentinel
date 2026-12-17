@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FolderPlus, X } from 'lucide-react'
 import useApi from '../hooks/useApi'
+import { useLiveRefresh } from '../context/SocketContext'
 import { alertApi, caseApi, userApi } from '../api/endpoints'
 import { errorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
@@ -25,6 +26,7 @@ export default function Alerts() {
 
   const list = useApi(() => alertApi.list(Object.fromEntries(Object.entries({ status, severity, assignedTo, page, limit: 20 }).filter(([, v]) => v))), [status, severity, assignedTo, page])
   const users = useApi(() => userApi.assignable(), [])
+  useLiveRefresh(['alert:new', 'alert:updated', 'case:updated'], () => list.reload({ silent: true }))
   const setParam = (k, v) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); if (k !== 'page' && k !== 'focus') p.delete('page'); setParams(p) }
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 

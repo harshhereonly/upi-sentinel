@@ -78,6 +78,16 @@ def _run(rows: list[dict]) -> list[dict]:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
 
+@app.get("/model/reference", dependencies=[Depends(require_key)])
+def model_reference() -> dict:
+    """Training-time feature/score distributions for drift monitoring (written by `python -m src.reference`)."""
+    path = bundle().dir / "reference.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"No reference distribution for {bundle().version}; run python -m src.reference")
+    import json
+    return json.loads(path.read_text())
+
+
 @app.post("/predict", response_model=Prediction, dependencies=[Depends(require_key)])
 def predict(txn: TransactionFeatures) -> dict:
     return _run([txn.model_dump()])[0]

@@ -4,6 +4,7 @@ import { analyticsApi, modelApi } from '../api/endpoints'
 import { Badge, Card, DataState, Notice, PageHeader, Stat, Table } from '../components/ui'
 import { axis, grid, tooltip } from '../components/charts/theme'
 import { featureLabel, formatDate, formatNum, formatPct } from '../utils/format'
+import DriftPanel from '../components/DriftPanel'
 
 const f3 = (x) => (x == null ? '—' : x.toFixed(3))
 
@@ -114,6 +115,8 @@ export default function ModelAnalytics() {
           </>
         )}
       </DataState>
+
+      <div className="mt-6"><DriftPanel /></div>
 
       <Card className="mt-6" title="Registered model versions" bodyClass="p-0">
         <DataState loading={versions.loading} error={versions.error} onRetry={versions.reload} empty={!versions.data?.length}>

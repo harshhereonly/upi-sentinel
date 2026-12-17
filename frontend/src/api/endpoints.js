@@ -37,6 +37,9 @@ export const analyticsApi = {
   riskDistribution: () => data(api.get('/analytics/risk-distribution')),
   modelPerformance: () => data(api.get('/analytics/model-performance')),
   fraud: () => data(api.get('/fraud/analytics')),
+  drift: (params) => data(api.get('/analytics/drift', { params })),
+  network: (params) => data(api.get('/analytics/network', { params })),
+  ego: (vpa, params) => data(api.get(`/analytics/network/${encodeURIComponent(vpa)}`, { params })),
 }
 
 export const modelApi = { versions: () => data(api.get('/model/versions')) }

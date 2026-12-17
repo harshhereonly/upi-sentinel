@@ -142,3 +142,31 @@ The analysis endpoint returns `{ transaction, assessment, features, senderHistor
 - **Model override:** a model score above its threshold is always at least HIGH.
 - **Rule floors:** rule score ≥ 50 (two or more rules) forces at least MEDIUM; ≥ 85 (three or more independent patterns) forces at least HIGH. A single rule (max 30 points) can never raise the level on its own. Both floors are configurable (`levels.ruleMediumFloor`, `levels.ruleHighFloor`).
 - **ML down:** scoring uses rules only, the level is never below MEDIUM, `mlStatus=UNAVAILABLE`, and a MODEL_UNAVAILABLE alert is raised.
+
+
+## Phase 7 additions
+
+### Real-time (Socket.IO, same origin as the API)
+Connect with `io(url, { auth: { token: <JWT> } })`. Invalid/expired token or disabled user → `connect_error` "UNAUTHENTICATED".
+Server → client only (all writes stay on REST):
+
+| Event | Payload |
+|---|---|
+| `transaction:new` | `_id, txnRef, senderVpa, receiverVpa, amount (₹), type, initiatedAt, scenario, assessment{riskScore, riskLevel, mlStatus}` |
+| `alert:new`, `alert:updated` | `_id, transaction, type, severity, status, createdAt` |
+| `case:updated` | `_id, caseRef, status, disposition` |
+
+With `REDIS_URL` set, events fan out across backend instances through the Redis adapter.
+
+### `GET /api/analytics/drift?window=500` (any role)
+PSI of each model input and of the fraud/anomaly scores: last `window` ML-scored transactions vs the training distribution
+(`ml/artifacts/<version>/reference.json`, served by ML `GET /model/reference`). < 0.10 stable, 0.10–0.25 moderate, > 0.25 significant.
+Under 50 transactions → `insufficientData: true`. ML down → 503; ML serving a different version → 409.
+
+### `GET /api/analytics/network?hours=24` (any role)
+`totals{accounts, edges, senders, receivers}`, `fanIn[]` / `fanOut[]` hubs (≥3 distinct counterparties):
+`vpa, distinct, txns, amount, flagged, maxRisk, first, last, spanMinutes`.
+
+### `GET /api/analytics/network/:vpa?hours=168` (any role)
+Ego network: `summary{inbound, outbound}`, `nodes[{id, role: focus|sender|receiver, degree{in,out}}]`,
+`edges[{from, to, txns, amount, maxRisk, flagged, confirmed, last}]` (max 40 per direction). Bad VPA → 400.

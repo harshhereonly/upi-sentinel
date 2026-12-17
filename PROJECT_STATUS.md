@@ -22,8 +22,18 @@
 - Phase 6 — Frontend: 12 pages wired to real APIs, verified in browser (dashboard, monitoring, detail with SHAP,
   alert -> case -> CONFIRMED_FRAUD workflow, model analytics, fraud analysis, simulator, users, settings + audit log).
 
+- Phase 7 — Real-time & advanced (2026-12-17):
+  - Socket.IO with JWT handshake; live dashboard/alerts/transactions/cases, LIVE indicator, toasts for new alerts
+    (verified in browser: simulating 2 night payments raised 2 toasts and updated KPIs without reload)
+  - Optional Redis (REDIS_URL): Socket.IO Redis adapter + shared rate-limit store; in-memory when unset.
+    NOT yet exercised against a real Redis (Docker Desktop engine did not start on this machine) — Phase 9 compose will test it.
+  - Drift monitoring: training reference distributions (ml/src/reference.py → reference.json), PSI per input and score,
+    panel on Model Analytics with train-vs-live histograms
+  - Network analysis page: fan-in / fan-out hubs + ego-network graph (SVG) per account
+  - Backend tests: 33 passing (adds socket auth/push, PSI unit, network endpoints)
+
 ## Current phase
-- Awaiting approval to start Phase 7 — Real-time & advanced features
+- Awaiting approval to start Phase 8 — Security hardening & testing
 
 ## Files created (Phase 3)
 - ml/src/config.py — paths, split fractions, UTF-8 console fix
@@ -70,8 +80,10 @@
 ## Known issues
 - Domain shift (resolved by v1.1.0): v1.0.0 learned "TRANSFER = suspicious" from PaySim and flagged ~15–35% of normal P2P.
   v1.1.0 trades offline PR-AUC (0.569 -> 0.369) for no HIGH false positives on simulated normal traffic.
-- Isolation Forest anomaly score saturates near 1.0 for most simulated traffic (fit on PaySim's distribution) — this is
-  drift; Phase 7 drift monitoring should surface it. It currently adds a near-constant ~15 points.
+- Isolation Forest anomaly score saturates near 1.0 for most simulated traffic. Drift monitoring now measures it:
+  on 358 simulated txns, anomaly-score PSI 2.0 and fraud-probability PSI 1.6; sender-history inputs PSI ~5.4
+  (PaySim senders almost never repeat; simulated users pay repeatedly). All SIGNIFICANT — expected, since the model
+  was trained on PaySim, not UPI. Real fix = retrain on representative data; not done.
 - With v1.1.0, a fan-out burst alone (single rule) stays LOW by design; velocity+fan-out reaches MEDIUM (no alert)
 - Simulator 'normal' scenario is unrealistically busy (40 users), so FAN_OUT fires on ~5–15% of it (MEDIUM, no alert)
 - Transaction 'Model inputs' panel shows `type` even though v1.1.0 ignores it (the backend always computes it)
@@ -90,4 +102,4 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Phase 7: Socket.IO live updates, Redis (Socket.IO adapter + rate-limit store), drift monitoring (PSI), graph analysis
+- Phase 8: security review (OWASP checks, headers, input fuzzing), more tests, k6/autocannon load test

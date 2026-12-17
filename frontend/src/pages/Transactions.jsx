@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, RotateCcw } from 'lucide-react'
 import useApi from '../hooks/useApi'
+import { useLiveRefresh } from '../context/SocketContext'
 import { txnApi } from '../api/endpoints'
 import { Badge, Button, Card, DataState, Input, PageHeader, Pagination, RiskScore, Select, Table } from '../components/ui'
 import { formatDate, formatINR, maskVpa } from '../utils/format'
@@ -19,6 +20,8 @@ export default function Transactions() {
     .map(([k, v]) => [k, k === 'from' || k === 'to' ? new Date(v).toISOString() : v]))
   const res = useApi(() => txnApi.list(apiParams), [params.toString()])
 
+  // Only the first page of the default sort auto-refreshes, so a list being read never jumps.
+  useLiveRefresh(['transaction:new'], () => { if (!query.page || query.page === '1') res.reload({ silent: true }) })
   const apply = (next) => setParams(Object.fromEntries(Object.entries(next).filter(([, v]) => v !== '' && v != null)))
   const set = (k) => (e) => setDraft({ ...draft, [k]: e.target.value })
 

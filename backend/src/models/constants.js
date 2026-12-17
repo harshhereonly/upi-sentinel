@@ -1,0 +1,17 @@
+// Shared enums so models, validators and services cannot drift apart.
+module.exports = {
+  ROLES: ['ADMIN', 'ANALYST'],
+  // UPI-style types. TYPE_TO_MODEL maps them to the PaySim types the model was trained on (an explicit assumption).
+  TXN_TYPES: ['P2P', 'P2M', 'CASH_OUT', 'CASH_IN'],
+  TYPE_TO_MODEL: { P2P: 'TRANSFER', P2M: 'PAYMENT', CASH_OUT: 'CASH_OUT', CASH_IN: 'CASH_IN' },
+  CHANNELS: ['APP', 'QR', 'COLLECT'],
+  RISK_LEVELS: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+  TXN_STATUS: ['PENDING_ASSESSMENT', 'ASSESSED', 'ASSESSMENT_FAILED'],
+  ML_STATUS: ['OK', 'UNAVAILABLE'],
+  OUTCOMES: ['UNKNOWN', 'CONFIRMED_FRAUD', 'LEGITIMATE'],
+  ALERT_TYPES: ['HIGH_RISK', 'MODEL_UNAVAILABLE'],
+  ALERT_STATUS: ['OPEN', 'ACKNOWLEDGED', 'ESCALATED', 'RESOLVED', 'DISMISSED'],
+  CASE_STATUS: ['OPEN', 'IN_PROGRESS', 'PENDING_REVIEW', 'CLOSED'],
+  PRIORITIES: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+  DISPOSITIONS: ['CONFIRMED_FRAUD', 'FALSE_POSITIVE', 'INCONCLUSIVE'],
+};

@@ -21,6 +21,7 @@ class ModelBundle:
         self.iforest = joblib.load(self.dir / "iforest.joblib")
         self.features: list[str] = self.meta["features"]
         self.threshold = float(self.meta["threshold"])
+        self.threshold_high_recall = float(self.meta.get("threshold_high_recall", self.threshold))
         norm = self.meta["anomaly_normalisation"]
         self.p1, self.p99 = float(norm["p1"]), float(norm["p99"])
         self.top_k = top_k
@@ -87,6 +88,7 @@ class ModelBundle:
                 "fraud_probability": round(float(proba[i]), 6),
                 "above_threshold": bool(proba[i] >= self.threshold),
                 "threshold": self.threshold,
+                "threshold_high_recall": self.threshold_high_recall,
                 "anomaly_score": round(float(anomaly[i]), 6),
                 "top_features": top,
                 "model_version": self.version,

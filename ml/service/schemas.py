@@ -36,6 +36,7 @@ class Prediction(BaseModel):
     fraud_probability: float
     above_threshold: bool
     threshold: float
+    threshold_high_recall: float
     anomaly_score: float
     top_features: list[FeatureContribution]
     model_version: str

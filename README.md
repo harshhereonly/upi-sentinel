@@ -53,9 +53,16 @@ cd ml; $env:MODEL_VERSION="v1.0.0"; .venv\Scripts\python -m uvicorn service.main
 Endpoints: `GET /health`, `GET /model/info`, `POST /predict`, `POST /predict/batch` — docs at http://127.0.0.1:8000/docs.
 Set `ML_API_KEY` to require header `X-Internal-Key`.
 
+## Backend (Phase 5)
+```powershell
+cd backend; npm run seed      # demo ADMIN/ANALYST from SEED_* in backend/.env, risk config, model registry
+npm run dev                   # http://localhost:5000/api
+```
+API reference: [docs/API.md](docs/API.md). Demo credentials live only in your local `backend/.env`.
+
 ## Tests
 ```powershell
-cd backend; npm test
+cd backend; npm test   # needs local MongoDB (uses database upi_sentinel_test)
 cd ml; .venv\Scripts\python -m pytest -q tests service/tests
 ```
 

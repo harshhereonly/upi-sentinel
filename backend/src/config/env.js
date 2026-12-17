@@ -1,5 +1,5 @@
 // Validates environment variables once at startup so misconfiguration fails fast, not mid-request.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const { z } = require('zod');
 
 const schema = z.object({
@@ -9,8 +9,14 @@ const schema = z.object({
   CLIENT_ORIGIN: z.string().url(),
   ML_SERVICE_URL: z.string().url(),
   ML_TIMEOUT_MS: z.coerce.number().int().positive().default(1500),
+  ML_API_KEY: z.string().optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('8h'),
+  BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+  SEED_ADMIN_EMAIL: z.string().email().optional(),
+  SEED_ADMIN_PASSWORD: z.string().min(10).optional(),
+  SEED_ANALYST_EMAIL: z.string().email().optional(),
+  SEED_ANALYST_PASSWORD: z.string().min(10).optional(),
 });
 
 const parsed = schema.safeParse(process.env);

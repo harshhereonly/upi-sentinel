@@ -1,8 +1,71 @@
-# Optional: run infra in Docker instead of native installs. Full-stack compose arrives in Phase 9.
+# Full stack. Usage:
+#   copy .env.docker.example .env   (fill in secrets)
+#   docker compose up -d --build
+#   docker compose run --rm backend node scripts/seed.js
+#   docker compose run --rm backend node scripts/registerModels.js v1.1.0
+# App: http://localhost:8080   (only the web container publishes a port)
+#
+# The trained model is NOT in the image: ./ml/artifacts is mounted read-only. Train it first (see README).
+name: upi-sentinel
+
 services:
   mongo:
     image: mongo:7
-    ports: ["27017:27017"]
     volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # cache/pub-sub only; nothing to persist
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  ml:
+    build: ./ml
+    environment:
+      MODEL_VERSION: ${MODEL_VERSION:-v1.1.0}
+      ML_API_KEY: ${ML_API_KEY:?set ML_API_KEY in .env}
+      ML_WORKERS: ${ML_WORKERS:-2}
+    volumes: ["./ml/artifacts:/app/artifacts:ro"]
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      MONGO_URI: mongodb://mongo:27017/upi_sentinel
+      REDIS_URL: redis://redis:6379
+      ML_SERVICE_URL: http://ml:8000
+      ML_API_KEY: ${ML_API_KEY}
+      ML_TIMEOUT_MS: ${ML_TIMEOUT_MS:-1500}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      CLIENT_ORIGIN: ${PUBLIC_URL:-http://localhost:8080}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_ANALYST_EMAIL: ${SEED_ANALYST_EMAIL:-}
+      SEED_ANALYST_PASSWORD: ${SEED_ANALYST_PASSWORD:-}
+      ARTIFACTS_DIR: /artifacts
+    volumes: ["./ml/artifacts:/artifacts:ro"]
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      ml: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports: ["${WEB_PORT:-8080}:80"]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
 volumes:
   mongo-data:

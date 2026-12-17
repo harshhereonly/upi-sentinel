@@ -38,8 +38,19 @@
   - Tests: backend 45, frontend 7, ML 7 — all passing. npm audit / pip-audit: 0 known vulnerabilities.
   - Load test: ML service saturates at ~45–50 scored txns/s on this laptop; above that, safe rules-only fallback.
 
+- Phase 9 — Containers & CI (2026-12-17):
+  - Dockerfiles: ml (python 3.12-slim, non-root, model mounted read-only), backend (node 24-slim, non-root),
+    frontend (multi-stage → nginx with /api + /socket.io proxy). docker-compose: mongo, redis, ml, backend, web
+    with healthchecks; only web publishes a port; required secrets enforced by compose.
+  - GitHub Actions CI: ML (synthetic smoke model + pytest), backend (tests vs Mongo service + audit),
+    frontend (lint, tests, build, audit), docker (compose validation + image builds).
+  - Verified: compose file validates; production mode verified natively (ML docs 404, ML key enforced (401 without),
+    backend refuses to start without ML_API_KEY, full chain healthy); CI ML steps rehearsed locally.
+  - NOT verified: images not built / stack not run — Docker Desktop engine fails to start on this machine.
+    CI has not run yet (repo not pushed to GitHub). Nothing deployed.
+
 ## Current phase
-- Awaiting approval to start Phase 9 — Docker, Compose, CI/CD, deployment
+- Awaiting approval to start Phase 10 — Final delivery (README, diagrams, screenshots, resume/interview notes)
 
 ## Files created (Phase 3)
 - ml/src/config.py — paths, split fractions, UTF-8 console fix
@@ -109,4 +120,5 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Phase 9: Dockerfiles, docker-compose (mongo, redis, ml, backend, frontend), GitHub Actions CI, deployment guide
+- Run `docker compose up --build` once Docker works; push to GitHub to run CI
+- Phase 10: final README, architecture diagrams, screenshots, resume/interview notes

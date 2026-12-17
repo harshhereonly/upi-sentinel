@@ -95,3 +95,14 @@ cd backend; $env:MONGO_URI="mongodb://127.0.0.1:27017/upi_sentinel_load"; $env:R
 cd backend; node loadtest/run.js
 ```
 Findings and measured results: [docs/SECURITY_AND_TESTING.md](docs/SECURITY_AND_TESTING.md).
+
+
+## Docker & CI (Phase 9)
+```powershell
+copy .env.docker.example .env      # fill in secrets
+docker compose up -d --build       # app on http://localhost:8080
+docker compose run --rm backend node scripts/seed.js
+docker compose run --rm backend node scripts/registerModels.js v1.1.0
+```
+The model is mounted from `ml/artifacts` (not baked into the image). CI: `.github/workflows/ci.yml`.
+Full guide and production checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

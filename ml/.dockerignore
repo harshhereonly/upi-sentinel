@@ -1,0 +1,9 @@
+.venv
+data
+artifacts
+reports
+notebooks
+tests
+service/tests
+**/__pycache__
+*.ipynb

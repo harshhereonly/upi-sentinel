@@ -1,11 +1,7 @@
 """SHAP explanations: global summary for reports, and a per-row helper reused by the FastAPI service."""
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import shap  # noqa: E402
+import numpy as np
+import pandas as pd
+import shap
 
 
 def _split(pipeline):
@@ -35,6 +31,10 @@ def shap_values_for(pipeline, explainer, X: pd.DataFrame) -> tuple[np.ndarray, l
 
 def shap_report(pipeline, X: pd.DataFrame, y: np.ndarray, out_dir, n: int = 3000) -> dict:
     """Global SHAP summary on a test sample that includes all fraud rows (up to n)."""
+    # Plotting imports live here so the inference container does not need matplotlib.
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     rng = np.random.default_rng(0)
     pos = np.where(y == 1)[0]
     neg = np.where(y == 0)[0]

@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 const { connectDB } = require('../src/config/db');
 const ModelVersion = require('../src/models/ModelVersion');
 
-const ARTIFACTS = path.resolve(__dirname, '../../ml/artifacts');
+const ARTIFACTS = process.env.ARTIFACTS_DIR || path.resolve(__dirname, '../../ml/artifacts');
 
 async function registerModels(active = 'v1.1.0') {
   const dirs = fs.readdirSync(ARTIFACTS).filter((d) => !d.startsWith('smoke') && fs.existsSync(path.join(ARTIFACTS, d, 'metadata.json')));

@@ -1,0 +1,13 @@
+# Minimal pinned set for the inference container (versions = the ones the model was trained with; joblib models
+# must be loaded with the same scikit-learn/xgboost versions).
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+xgboost==3.4.1
+imbalanced-learn==0.14.2
+joblib==1.6.0
+shap==0.54.1

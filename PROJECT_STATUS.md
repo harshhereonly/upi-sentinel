@@ -32,8 +32,14 @@
   - Network analysis page: fan-in / fan-out hubs + ego-network graph (SVG) per account
   - Backend tests: 33 passing (adds socket auth/push, PSI unit, network endpoints)
 
+- Phase 8 — Security & testing (2026-12-17): see docs/SECURITY_AND_TESTING.md
+  - Fixed: login timing enumeration; sockets outliving token expiry / user disable; ML /docs exposed; ML n_jobs=-1
+    oversubscription under load. Added production config guards.
+  - Tests: backend 45, frontend 7, ML 7 — all passing. npm audit / pip-audit: 0 known vulnerabilities.
+  - Load test: ML service saturates at ~45–50 scored txns/s on this laptop; above that, safe rules-only fallback.
+
 ## Current phase
-- Awaiting approval to start Phase 8 — Security hardening & testing
+- Awaiting approval to start Phase 9 — Docker, Compose, CI/CD, deployment
 
 ## Files created (Phase 3)
 - ml/src/config.py — paths, split fractions, UTF-8 console fix
@@ -78,6 +84,7 @@
   seaborn, joblib, jupyter, fastapi, uvicorn, pydantic, pytest, httpx
 
 ## Known issues
+- Scoring throughput limited by the ML service (~45–50/s here); register endpoint reveals existing emails (409)
 - Domain shift (resolved by v1.1.0): v1.0.0 learned "TRANSFER = suspicious" from PaySim and flagged ~15–35% of normal P2P.
   v1.1.0 trades offline PR-AUC (0.569 -> 0.369) for no HIGH false positives on simulated normal traffic.
 - Isolation Forest anomaly score saturates near 1.0 for most simulated traffic. Drift monitoring now measures it:
@@ -102,4 +109,4 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Phase 8: security review (OWASP checks, headers, input fuzzing), more tests, k6/autocannon load test
+- Phase 9: Dockerfiles, docker-compose (mongo, redis, ml, backend, frontend), GitHub Actions CI, deployment guide

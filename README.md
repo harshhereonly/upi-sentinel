@@ -80,3 +80,18 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) and the plan in [docs/PHASE_1_PLAN.md
   ```
   Then see **Model Analytics → Drift monitoring (PSI)**.
 - **Network Analysis** lists fan-in / fan-out hubs; click one to see its payment graph.
+
+
+## Tests, security and load testing (Phase 8)
+```powershell
+cd backend; npm test          # 45 tests
+cd frontend; npm test         # 7 tests
+cd ml; .venv\Scripts\python -m pytest -q
+```
+Load test (local only; uses a separate DB and disables rate limits for that process):
+```powershell
+cd ml; .venv\Scripts\python -m uvicorn service.main:app --port 8000 --workers 4
+cd backend; $env:MONGO_URI="mongodb://127.0.0.1:27017/upi_sentinel_load"; $env:RATE_LIMIT_DISABLED="true"; node src/server.js
+cd backend; node loadtest/run.js
+```
+Findings and measured results: [docs/SECURITY_AND_TESTING.md](docs/SECURITY_AND_TESTING.md).

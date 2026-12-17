@@ -38,7 +38,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="UPI Sentinel ML Service", version="0.2.0", lifespan=lifespan)
+# Interactive docs are handy locally but advertise the internal API surface; off when ML_ENV=production.
+_docs = os.getenv("ML_ENV", "development") != "production"
+app = FastAPI(title="UPI Sentinel ML Service", version="0.2.0", lifespan=lifespan,
+              docs_url="/docs" if _docs else None, redoc_url=None, openapi_url="/openapi.json" if _docs else None)
 
 
 def require_key(x_internal_key: str | None = Header(default=None)):

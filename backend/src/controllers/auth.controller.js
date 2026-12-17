@@ -5,6 +5,10 @@ const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const { audit } = require('../services/auditService');
 
+// Compared against when the email is unknown, so both failure paths spend the same bcrypt time
+// (otherwise response latency reveals which emails are registered).
+const DUMMY_HASH = bcrypt.hashSync('timing-equaliser-not-a-password', env.BCRYPT_ROUNDS);
+
 const sign = (user) =>
   jwt.sign({ sub: String(user._id), role: user.role }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: env.JWT_EXPIRES_IN });
 
@@ -21,7 +25,8 @@ async function register(req, res) {
 async function login(req, res) {
   const { email, password } = req.body;
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
-  const ok = user && user.isActive && (await bcrypt.compare(password, user.passwordHash));
+  const match = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+  const ok = Boolean(user && user.isActive && match);
   if (!ok) {
     await audit({ req, actor: user?._id ?? null, action: 'LOGIN_FAILED', entityType: 'User', entityId: user?._id });
     throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');

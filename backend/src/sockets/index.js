@@ -39,6 +39,7 @@ async function initSockets(httpServer) {
       const user = await User.findById(payload.sub).lean();
       if (!user || !user.isActive) return next(new Error('UNAUTHENTICATED'));
       socket.data.user = { id: String(user._id), role: user.role };
+      socket.data.exp = payload.exp;
       return next();
     } catch {
       return next(new Error('UNAUTHENTICATED'));
@@ -46,6 +47,10 @@ async function initSockets(httpServer) {
   });
 
   io.on('connection', (socket) => {
+    // A socket must not outlive its token: disconnect at expiry (client re-auths via REST on next sign-in).
+    const msLeft = socket.data.exp * 1000 - Date.now();
+    const timer = setTimeout(() => socket.disconnect(true), Math.max(0, Math.min(msLeft, 2 ** 31 - 1)));
+    socket.on('disconnect', () => clearTimeout(timer));
     socket.join(ROOM);
     socket.emit('hello', { serverTime: new Date().toISOString() });
   });
@@ -54,6 +59,11 @@ async function initSockets(httpServer) {
   bus.on('alert:created', (a) => io.to(ROOM).emit('alert:new', slimAlert(a)));
   bus.on('alert:updated', (a) => io.to(ROOM).emit('alert:updated', slimAlert(a)));
   bus.on('case:updated', (c) => io.to(ROOM).emit('case:updated', slimCase(c)));
+
+  // Disabled users or role changes: drop their sockets immediately.
+  bus.on('user:deactivated', (userId) => {
+    for (const s of io.of('/').sockets.values()) if (s.data.user?.id === String(userId)) s.disconnect(true);
+  });
 
   return io;
 }

@@ -42,6 +42,7 @@ router.patch('/:id', validate({ ...idParams, body: z.object({ role: z.enum(ROLES
     const before = { role: user.role, isActive: user.isActive };
     Object.assign(user, req.body);
     await user.save();
+    if (before.isActive && !user.isActive) require('../services/eventBus').emit('user:deactivated', user._id);
     await audit({ req, action: 'USER_UPDATED', entityType: 'User', entityId: user._id, before, after: req.body });
     res.json({ success: true, data: user });
   }));

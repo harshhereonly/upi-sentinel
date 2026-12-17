@@ -16,7 +16,7 @@ const make = (name, windowMs, limit, message) =>
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     store: store(name),
-    skip: () => env.NODE_ENV === 'test',
+    skip: () => env.NODE_ENV === 'test' || env.RATE_LIMIT_DISABLED,
     handler: (req, res) => res.status(429).json({ success: false, error: { code: 'RATE_LIMITED', message } }),
   });
 

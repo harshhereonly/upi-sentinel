@@ -15,6 +15,8 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('8h'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+  // Load testing only; refused in production below.
+  RATE_LIMIT_DISABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   SEED_ADMIN_EMAIL: z.string().email().optional(),
   SEED_ADMIN_PASSWORD: z.string().min(10).optional(),
   SEED_ANALYST_EMAIL: z.string().email().optional(),
@@ -25,6 +27,19 @@ const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
   process.exit(1);
+}
+
+// Refuse obviously unsafe production configs instead of running with them.
+if (parsed.data.NODE_ENV === 'production') {
+  const problems = [];
+  if (!parsed.data.ML_API_KEY) problems.push('ML_API_KEY must be set so only the backend can call the ML service');
+  if (/change[-_ ]?me|secret|example/i.test(parsed.data.JWT_SECRET)) problems.push('JWT_SECRET looks like a placeholder');
+  if (parsed.data.RATE_LIMIT_DISABLED) problems.push('RATE_LIMIT_DISABLED is for local load tests only');
+  if (parsed.data.CLIENT_ORIGIN === '*') problems.push('CLIENT_ORIGIN must be an explicit origin');
+  if (problems.length) {
+    console.error('Unsafe production configuration:', problems);
+    process.exit(1);
+  }
 }
 
 module.exports = parsed.data;

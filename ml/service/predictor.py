@@ -28,6 +28,12 @@ class ModelBundle:
         self.clf = self.model.steps[-1][1]
         self.pre = self.model.named_steps["pre"]
         self.is_linear = hasattr(self.clf, "coef_")
+        # Serving scores 1–500 rows per call. Training-time n_jobs=-1 would start a thread pool per request, and under
+        # concurrent load that oversubscribes the CPU (measured: 56 ms -> 17 ms per single-row predict with n_jobs=1).
+        # Scale with uvicorn --workers instead.
+        for est in (self.clf, self.iforest):
+            if hasattr(est, "n_jobs"):
+                est.n_jobs = 1
         if not self.is_linear:
             import shap
             self.explainer = shap.TreeExplainer(self.clf)

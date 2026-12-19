@@ -132,5 +132,5 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Push to GitHub to run CI; choose and add a LICENSE
+- Push to GitHub to run CI
 - Optional: lazy SHAP for LOW scores (throughput), retrain on representative data (drift)

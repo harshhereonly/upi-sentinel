@@ -142,5 +142,5 @@ a 12-thread laptop). Above that, transactions fall back safely to rules-only.
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the phase-by-phase log.
 
 ## License & data
-Code: no license chosen yet (add a `LICENSE` file before publishing). PaySim: E. A. Lopez-Rojas et al., via Kaggle —
+Code: [MIT](LICENSE). PaySim: E. A. Lopez-Rojas et al., via Kaggle —
 see the dataset page for its license. The dataset is not redistributed in this repository.

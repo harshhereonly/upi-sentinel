@@ -1,8 +1,6 @@
 # Deployment guide
 
-> Status (2026-12-17): the Compose stack and images are written and the Compose file validates, but they have **not yet
-> been built or run** — Docker Desktop's engine fails to start on the development machine. Production mode was verified
-> natively (same env vars, same commands). Nothing has been deployed publicly.
+> Status: Verified 2026-12-19: all 5 containers build and report healthy; through nginx on :8080 — login, ML scoring (3/3 night-payee txns HIGH with mlStatus OK), Socket.IO events (3/3 received), Redis connected and holding rate-limit counters, SPA routes served. Nothing has been deployed publicly.
 
 UPI Sentinel is a **simulated** fraud-analytics prototype. Deploy it only as a demo: it holds no real payment data and must
 not be connected to any real UPI/bank system.

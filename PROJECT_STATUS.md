@@ -57,6 +57,10 @@
   - Fixed while capturing: Network page put a full unmasked VPA in the search box; graph labels clipped
   - Final check: backend 45, frontend 7, ML 7 tests passing; build OK; no secrets in tracked files or history
 
+- Docker (2026-12-19): Verified 2026-12-19: all 5 containers build and report healthy; through nginx on :8080 — login, ML scoring (3/3 night-payee txns HIGH with mlStatus OK), Socket.IO events (3/3 received), Redis connected and holding rate-limit counters, SPA routes served.
+  Docker Desktop had been crashing on start because of stale Unix-socket files in %LOCALAPPDATA%\Docker\run and
+  %LOCALAPPDATA%\docker-secrets-engine that Windows could not delete; those folders were moved aside.
+
 ## Current phase
 - All 10 phases complete. Open items below need the user (Docker engine, GitHub, license choice).
 
@@ -128,6 +132,5 @@
 - Project is inside OneDrive (sync may lock node_modules/.venv)
 
 ## Next steps
-- Run `docker compose up --build` once Docker Desktop starts (it currently shows an error dialog and quits)
 - Push to GitHub to run CI; choose and add a LICENSE
 - Optional: lazy SHAP for LOW scores (throughput), retrain on representative data (drift)

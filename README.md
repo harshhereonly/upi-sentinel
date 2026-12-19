@@ -136,8 +136,7 @@ a 12-thread laptop). Above that, transactions fall back safely to rules-only.
   on almost every input against simulated UPI traffic. The real fix is retraining on representative labelled data.
 - **Anomaly score:** the Isolation Forest saturates near 1.0 on simulated traffic, for the same reason.
 - **Precision:** offline precision at the high-recall threshold is low (2.4%). The system is designed to prioritise alerts for human review, not to auto-block.
-- **Docker:** the Compose stack and images were written and the Compose file validated, but they have not yet been run end to end.
-  CI has not run on GitHub yet. Nothing is deployed publicly.
+- **Not yet on GitHub / not deployed:** the Docker stack is verified locally, but CI has not run on GitHub and nothing is deployed publicly.
 - **Account enumeration:** `register` reveals whether an email already exists; email verification is out of scope.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the phase-by-phase log.

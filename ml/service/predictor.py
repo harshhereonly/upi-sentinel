@@ -20,6 +20,7 @@ class ModelBundle:
         self.model = joblib.load(self.dir / "model.joblib")
         self.iforest = joblib.load(self.dir / "iforest.joblib")
         self.features: list[str] = self.meta["features"]
+        self.anomaly_features: list[str] = self.meta.get("anomaly_features", self.features)
         self.threshold = float(self.meta["threshold"])
         self.threshold_high_recall = float(self.meta.get("threshold_high_recall", self.threshold))
         norm = self.meta["anomaly_normalisation"]
@@ -31,7 +32,8 @@ class ModelBundle:
         # Serving scores 1–500 rows per call. Training-time n_jobs=-1 would start a thread pool per request, and under
         # concurrent load that oversubscribes the CPU (measured: 56 ms -> 17 ms per single-row predict with n_jobs=1).
         # Scale with uvicorn --workers instead.
-        for est in (self.clf, self.iforest):
+        inner = self.iforest.steps[-1][1] if hasattr(self.iforest, "steps") else self.iforest
+        for est in (self.clf, inner):
             if hasattr(est, "n_jobs"):
                 est.n_jobs = 1
         if not self.is_linear:
@@ -70,18 +72,22 @@ class ModelBundle:
         sv, names, _ = shap_values_for(self.model, self.explainer, X)
         return sv, names
 
-    def predict(self, rows: list[dict]) -> list[dict]:
+    def predict(self, rows: list[dict], explain: str = "always") -> list[dict]:
+        """explain: 'always', or 'auto' = SHAP only for rows at/above the high-recall threshold (the costly step)."""
         t0 = time.perf_counter()
         X = self._frame(rows)
         proba = self.model.predict_proba(X)[:, 1]
-        raw_anom = -self.iforest.score_samples(X)
+        raw_anom = -self.iforest.score_samples(X[self.anomaly_features])
         anomaly = np.clip((raw_anom - self.p1) / max(self.p99 - self.p1, 1e-9), 0, 1)
-        contrib, names = self._contributions(X)
+        wanted = np.arange(len(rows)) if explain == "always" else np.flatnonzero(proba >= self.threshold_high_recall)
+        contrib, names = self._contributions(X.iloc[wanted]) if len(wanted) else ([], [])
+        by_row = dict(zip(wanted.tolist(), contrib))
         latency = (time.perf_counter() - t0) * 1000 / len(rows)
 
         results = []
         for i in range(len(rows)):
-            order = np.argsort(-np.abs(contrib[i]))[: self.top_k]
+            c = by_row.get(i)
+            order = np.argsort(-np.abs(c))[: self.top_k] if c is not None else []
             top = []
             for j in order:
                 name = names[j]
@@ -89,7 +95,7 @@ class ModelBundle:
                     value = int(rows[i].get("type") == name[len("type_"):])
                 else:
                     value = rows[i].get(name)
-                top.append({"feature": name, "value": value, "contribution": round(float(contrib[i][j]), 6)})
+                top.append({"feature": name, "value": value, "contribution": round(float(c[j]), 6)})
             results.append({
                 "fraud_probability": round(float(proba[i]), 6),
                 "above_threshold": bool(proba[i] >= self.threshold),

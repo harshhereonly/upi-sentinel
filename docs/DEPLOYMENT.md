@@ -1,6 +1,6 @@
 # Deployment guide
 
-> Status: Verified 2026-12-19: all 5 containers build and report healthy; through nginx on :8080 — login, ML scoring (3/3 night-payee txns HIGH with mlStatus OK), Socket.IO events (3/3 received), Redis connected and holding rate-limit counters, SPA routes served. Nothing has been deployed publicly.
+> Status: Verified 2026-12-19: all 5 containers build and report healthy; through nginx on :8080 — login, ML scoring (3/3 night-payee txns HIGH with mlStatus OK), Socket.IO events (3/3 received), Redis connected and holding rate-limit counters, SPA routes served. The single-container demo (section 3) was tested locally at 512 MB / 1 CPU.
 
 UPI Sentinel is a **simulated** fraud-analytics prototype. Deploy it only as a demo: it holds no real payment data and must
 not be connected to any real UPI/bank system.
@@ -23,12 +23,12 @@ Any Linux VM with 2 vCPU / 4 GB RAM (the RF model + SHAP is the heaviest part).
 
 ```bash
 git clone <your repo> upi-sentinel && cd upi-sentinel
-# The trained model is git-ignored: copy ml/artifacts/v1.1.0/ from your training machine
+# The trained model is git-ignored: copy ml/artifacts/v1.2.0/ from your training machine
 #   (metadata.json, metrics.json, model.joblib, iforest.joblib, reference.json)
 cp .env.docker.example .env     # then fill in JWT_SECRET, ML_API_KEY, seed passwords, PUBLIC_URL
 docker compose up -d --build
 docker compose run --rm backend node scripts/seed.js
-docker compose run --rm backend node scripts/registerModels.js v1.1.0
+docker compose run --rm backend node scripts/registerModels.js v1.2.0
 docker compose ps               # all services "healthy"
 ```
 
@@ -60,6 +60,14 @@ either let Caddy be the only proxy (point it straight at the backend for `/api` 
 - **Frontend:** the `frontend/Dockerfile` image, or the static `dist/` on any static host with `VITE_API_BASE_URL`
   set to the backend URL at build time (then set backend `CLIENT_ORIGIN` to the frontend origin).
 - WebSockets must be supported by the host for live updates (otherwise Socket.IO falls back to polling).
+
+## 3. Free single-container demo
+`deploy/Dockerfile` packs the SPA, backend, ML service and a MongoDB into one image (about 340–370 MB RAM in use). It fills itself with simulated
+traffic on start. Without `MONGO_URI` the data is lost on every restart; set it (e.g. MongoDB Atlas) to keep data.
+- **Render:** New → Blueprint → pick this repo (`render.yaml`). Free instances sleep when idle, so the first visit is slow.
+- **Anywhere else:** `docker build -f deploy/Dockerfile -t upi-sentinel-demo . && docker run -p 7860:7860 upi-sentinel-demo`
+- Set `TRUST_PROXY_HOPS` to the host's real number of proxies, and `PUBLIC_URL` to the public address.
+- Admin account: set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. Visitors can register as analysts.
 
 ## Production checklist
 - [ ] `JWT_SECRET` ≥ 32 random bytes, `ML_API_KEY` random — the backend refuses to start otherwise

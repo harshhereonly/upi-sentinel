@@ -139,3 +139,17 @@ describe('transaction → alert → case workflow', () => {
     }
   });
 });
+
+describe('explanations on demand', () => {
+  it('fills a missing explanation when the transaction is opened, and stores it', async () => {
+    const Transaction = require('../../src/models/Transaction');
+    const { token } = await makeUser('ANALYST');
+    const { body } = await api(token).post('/api/transactions', txn());
+    const id = body.data.transaction._id;
+    await Transaction.updateOne({ _id: id }, { $set: { 'assessment.explanation': [] } });
+    const res = await api(token).get(`/api/transactions/${id}/analysis`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.assessment.explanation.length).toBeGreaterThan(0);
+    expect((await Transaction.findById(id)).assessment.explanation.length).toBeGreaterThan(0);
+  });
+});

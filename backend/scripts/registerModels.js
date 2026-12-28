@@ -1,6 +1,6 @@
 /**
  * Registers every trained model bundle in ml/artifacts into the ModelVersion collection and marks one active.
- * Usage: node scripts/registerModels.js [activeVersion=v1.1.0]
+ * Usage: node scripts/registerModels.js [activeVersion=v1.2.0]
  */
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +10,7 @@ const ModelVersion = require('../src/models/ModelVersion');
 
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.resolve(__dirname, '../../ml/artifacts');
 
-async function registerModels(active = 'v1.1.0') {
+async function registerModels(active = 'v1.2.0') {
   const dirs = fs.readdirSync(ARTIFACTS).filter((d) => !d.startsWith('smoke') && fs.existsSync(path.join(ARTIFACTS, d, 'metadata.json')));
   for (const dir of dirs) {
     const meta = JSON.parse(fs.readFileSync(path.join(ARTIFACTS, dir, 'metadata.json'), 'utf8'));

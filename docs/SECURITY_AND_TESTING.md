@@ -23,15 +23,16 @@ single Node process, ML service with 4 uvicorn workers). They are not capacity c
 | Config | **added:** production refuses to start without `ML_API_KEY`, with a placeholder `JWT_SECRET`, `CLIENT_ORIGIN=*`, or `RATE_LIMIT_DISABLED=true` | — |
 | Fail-safe | ML error/timeout/circuit-open → rules-only, floor MEDIUM, `mlStatus: UNAVAILABLE`, alert raised. Never silently LOW | tests + load test |
 | Dependencies | `npm audit --omit=dev`: 0 (backend, frontend); `pip-audit`: no known vulnerabilities | — |
+| Logs | **fixed 2026-12-28:** request logs contained bearer tokens; `authorization`, cookies and the internal key are now redacted | `logger.test.js` |
 | Secrets | `.env` git-ignored; demo passwords generated per install and never printed or committed | — |
 
 ## Automated tests
 
 | Suite | Count | Command |
 |---|---|---|
-| Backend (Vitest + supertest + socket.io-client) | 45 | `cd backend; npm test` |
+| Backend (Vitest + supertest + socket.io-client) | 48 | `cd backend; npm test` |
 | Frontend (Vitest + Testing Library) | 7 | `cd frontend; npm test` |
-| ML pipeline + service (pytest) | 7 | `cd ml; .venv\Scripts\python -m pytest -q` |
+| ML pipeline + service (pytest) | 8 | `cd ml; .venv\Scripts\python -m pytest -q` |
 
 ## Load test (`backend/loadtest/run.js`, autocannon, 20 s per row, throwaway DB)
 
@@ -49,5 +50,8 @@ At 50 concurrent clients it saturates, the 1.5 s timeout / circuit breaker trips
 **Fix applied:** first run had 94% fallbacks even at 10 clients because the model kept `n_jobs=-1` from training, so each
 request started a 12-thread pool (single predict 56 ms → 17 ms with `n_jobs=1`). Serving now forces `n_jobs=1` and scales with workers.
 
-**Further options (not done):** skip SHAP on the synchronous path for LOW scores and compute it lazily on the detail page;
+**Update 2026-12-28:** SHAP is now skipped below the high-recall threshold and computed when the transaction is opened (about 54 → 36 ms per
+low-risk prediction, single process). The table above predates this and has not been re-measured.
+
+**Further options (not done):**
 smaller forest; more ML replicas behind the backend.

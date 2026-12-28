@@ -15,6 +15,10 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('8h'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+  // Number of reverse proxies in front of the app; too high lets clients spoof their IP and dodge rate limits.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  // Single-container deployments: serve the built SPA from this folder.
+  STATIC_DIR: z.string().optional(),
   // Load testing only; refused in production below.
   RATE_LIMIT_DISABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   SEED_ADMIN_EMAIL: z.string().email().optional(),

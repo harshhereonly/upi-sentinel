@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -11,7 +12,7 @@ const { apiLimiter } = require('./middleware/rateLimit');
 const app = express();
 
 app.disable('x-powered-by');
-app.set('trust proxy', 1); // correct client IP behind one reverse proxy (rate limiting, audit)
+app.set('trust proxy', env.TRUST_PROXY_HOPS); // correct client IP behind the reverse proxy (rate limiting, audit)
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
@@ -32,6 +33,12 @@ app.use('/api/model', require('./routes/model.routes'));
 app.use('/api/users', require('./routes/users.routes'));
 app.use('/api/settings', require('./routes/settings.routes'));
 app.use('/api/audit-logs', require('./routes/audit.routes'));
+
+if (env.STATIC_DIR) {
+  const dir = path.resolve(env.STATIC_DIR);
+  app.use(express.static(dir, { setHeaders: (res, file) => res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-store') }));
+  app.get(/^\/(?!api(\/|$)|socket\.io(\/|$)|assets\/)/, (req, res) => res.sendFile(path.join(dir, 'index.html'), { headers: { 'Cache-Control': 'no-store' } }));
+}
 
 app.use(notFound);
 app.use(errorHandler);

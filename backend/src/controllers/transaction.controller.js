@@ -1,5 +1,8 @@
 const Transaction = require('../models/Transaction');
 const Alert = require('../models/Alert');
+const ModelVersion = require('../models/ModelVersion');
+const mlClient = require('../services/mlClient');
+const logger = require('../config/logger');
 const ApiError = require('../utils/ApiError');
 const { toPaise } = require('../utils/money');
 const { pageMeta } = require('../utils/pagination');
@@ -63,10 +66,25 @@ async function getOne(req, res) {
   res.json({ success: true, data: txn });
 }
 
+// Low-risk transactions are stored without SHAP values; compute them the first time someone looks.
+async function ensureExplanation(txn) {
+  const a = txn.assessment;
+  if (!txn.features || a?.mlStatus !== 'OK' || a.explanation?.length) return;
+  try {
+    const ml = await mlClient.explain(txn.features);
+    if (ml.model_version !== a.modelVersion) return; // never attach another model's reasons
+    txn.assessment.explanation = ml.top_features;
+    await Transaction.updateOne({ _id: txn._id }, { $set: { 'assessment.explanation': ml.top_features } });
+  } catch (err) {
+    logger.warn({ reason: err.message }, 'Explanation not available');
+  }
+}
+
 async function analysis(req, res) {
   const txn = await Transaction.findById(req.params.id);
   if (!txn) throw new ApiError(404, 'NOT_FOUND', 'Transaction not found');
-  const [senderHistory, receiverStats, alert] = await Promise.all([
+  await ensureExplanation(txn);
+  const [senderHistory, receiverStats, alert, model] = await Promise.all([
     Transaction.find({ senderVpa: txn.senderVpa, initiatedAt: { $lt: txn.initiatedAt } })
       .select('txnRef receiverVpa amountPaise type initiatedAt assessment.riskLevel assessment.riskScore')
       .sort({ initiatedAt: -1 }).limit(10),
@@ -76,13 +94,17 @@ async function analysis(req, res) {
       { $project: { _id: 0, count: 1, totalAmount: { $divide: ['$totalPaise', 100] }, distinctSenders: { $size: '$senders' } } },
     ]),
     Alert.findOne({ transaction: txn._id }).select('status severity type assignedTo case').populate('assignedTo', 'name'),
+    ModelVersion.findOne({ version: txn.assessment?.modelVersion }).select('features').lean(),
   ]);
+  // Show only what the scoring model actually used (e.g. v1.1.0+ ignores `type`).
+  const used = model?.features;
+  const features = used && txn.features ? Object.fromEntries(Object.entries(txn.features).filter(([k]) => used.includes(k))) : txn.features;
   res.json({
     success: true,
     data: {
       transaction: txn,
       assessment: txn.assessment,
-      features: txn.features,
+      features,
       senderHistory,
       receiverStats: receiverStats[0] || { count: 0, totalAmount: 0, distinctSenders: 0 },
       alert,

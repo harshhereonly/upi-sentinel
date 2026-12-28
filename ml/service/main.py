@@ -1,7 +1,7 @@
 """UPI Sentinel ML inference service (internal — only the Express backend should call it).
 
 Env:
-  MODEL_VERSION   artefact folder under ml/artifacts (default v1.1.0)
+  MODEL_VERSION   artefact folder under ml/artifacts (default v1.2.0)
   MODEL_DIR       full path override (used by tests)
   ML_API_KEY      if set, requests must send header X-Internal-Key with this value
 """
@@ -10,6 +10,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -24,7 +25,7 @@ state: dict = {"bundle": None, "error": None}
 
 
 def model_dir() -> Path:
-    return Path(os.getenv("MODEL_DIR") or ARTIFACTS_DIR / os.getenv("MODEL_VERSION", "v1.1.0"))
+    return Path(os.getenv("MODEL_DIR") or ARTIFACTS_DIR / os.getenv("MODEL_VERSION", "v1.2.0"))
 
 
 @asynccontextmanager
@@ -74,9 +75,9 @@ def model_info() -> dict:
     return bundle().info()
 
 
-def _run(rows: list[dict]) -> list[dict]:
+def _run(rows: list[dict], explain: str = "always") -> list[dict]:
     try:
-        return bundle().predict(rows)
+        return bundle().predict(rows, explain)
     except ValueError as e:  # e.g. balance features missing for a with_balance model
         raise HTTPException(status_code=422, detail=str(e)) from e
 
@@ -92,8 +93,8 @@ def model_reference() -> dict:
 
 
 @app.post("/predict", response_model=Prediction, dependencies=[Depends(require_key)])
-def predict(txn: TransactionFeatures) -> dict:
-    return _run([txn.model_dump()])[0]
+def predict(txn: TransactionFeatures, explain: Literal["always", "auto"] = "always") -> dict:
+    return _run([txn.model_dump()], explain)[0]
 
 
 @app.post("/predict/batch", response_model=BatchResponse, dependencies=[Depends(require_key)])

@@ -9,7 +9,7 @@ COPY src/__init__.py src/config.py src/explain.py src/features.py ./src/
 COPY service ./service
 RUN useradd --system --uid 10001 ml && mkdir -p /app/artifacts && chown -R ml /app
 USER ml
-ENV ML_ENV=production MODEL_VERSION=v1.1.0
+ENV ML_ENV=production MODEL_VERSION=v1.2.0
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=3 \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status==200 else 1)"

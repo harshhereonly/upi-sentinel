@@ -61,6 +61,9 @@
   Docker Desktop had been crashing on start because of stale Unix-socket files in %LOCALAPPDATA%\Docker\run and
   %LOCALAPPDATA%\docker-secrets-engine that Windows could not delete; those folders were moved aside.
 
+- Limitations pass (2026-12-28): model v1.2.0 (anomaly detector refitted; AUC 0.13 -> 0.94 on simulated traffic), on-demand SHAP,
+  4xx no longer opens the ML circuit breaker, bearer tokens redacted from logs, single-container demo image + render.yaml.
+
 ## Current phase
 - All 10 phases complete. Open items below need the user (Docker engine, GitHub, license choice).
 
@@ -110,10 +113,8 @@
 - Scoring throughput limited by the ML service (~45–50/s here); register endpoint reveals existing emails (409)
 - Domain shift (resolved by v1.1.0): v1.0.0 learned "TRANSFER = suspicious" from PaySim and flagged ~15–35% of normal P2P.
   v1.1.0 trades offline PR-AUC (0.569 -> 0.369) for no HIGH false positives on simulated normal traffic.
-- Isolation Forest anomaly score saturates near 1.0 for most simulated traffic. Drift monitoring now measures it:
-  on 358 simulated txns, anomaly-score PSI 2.0 and fraud-probability PSI 1.6; sender-history inputs PSI ~5.4
-  (PaySim senders almost never repeat; simulated users pay repeatedly). All SIGNIFICANT — expected, since the model
-  was trained on PaySim, not UPI. Real fix = retrain on representative data; not done.
+- Drift is SIGNIFICANT on most inputs (trained on PaySim, not UPI). Real fix = retrain on representative data; not done.
+  (Earlier note that the anomaly score 'saturates near 1.0' was wrong: 45/320 hit the cap; the real fault was inverted ranking.)
 - With v1.1.0, a fan-out burst alone (single rule) stays LOW by design; velocity+fan-out reaches MEDIUM (no alert)
 - Simulator 'normal' scenario is unrealistically busy (40 users), so FAN_OUT fires on ~5–15% of it (MEDIUM, no alert)
 - Transaction 'Model inputs' panel shows `type` even though v1.1.0 ignores it (the backend always computes it)

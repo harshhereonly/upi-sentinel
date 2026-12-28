@@ -1,0 +1,14 @@
+# Render Blueprint: free single-container demo (bundled database, so data resets on every restart).
+services:
+  - type: web
+    name: upi-sentinel
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: JWT_SECRET
+        generateValue: true

@@ -7,11 +7,11 @@ project as a **simulated prototype**; do not imply production use, real UPI data
 
 - Built **UPI Sentinel**, a full-stack fraud-risk platform (React, Express, MongoDB, FastAPI, Socket.IO) with a hybrid engine combining 6 behavioural rules, a Random Forest model and an Isolation Forest into an explainable 0–100 risk score with SHAP explanations per transaction.
 - Trained and compared 5 models on 6.36M PaySim transactions (0.13% fraud) using leak-free past-only features, a chronological train/validation/test split and PR-AUC-based selection. Rejected a near-perfect model after finding that its balance features leaked the simulator's fraud mechanism.
-- Diagnosed a domain-shift false-positive problem: on simulated P2P traffic, the PaySim-trained model flagged 65 of 440 normal payments HIGH. Retrained without the transaction-type feature, cutting that to 0 while still catching the targeted night-time new-payee fraud scenario.
+- Diagnosed a domain-shift false-positive problem: on simulated P2P traffic, the PaySim-trained model flagged 65 of 440 normal payments HIGH. Retrained without the transaction-type feature, cutting that to 0 on the same traffic while still catching the targeted night-time new-payee fraud scenario.
 - Designed fail-safe ML integration (1.5 s timeout, circuit breaker, rules-only fallback with a MEDIUM floor) so model outages never silently pass transactions as legitimate. Verified it under load with autocannon.
 - Found and fixed an ML serving bottleneck during load testing: training-time `n_jobs=-1` oversubscribed the CPU, so 94% of requests fell back. Single-row latency dropped from 56 ms to 17 ms, and every transaction at 10 concurrent clients was ML-scored.
 - Added real-time alerting (JWT-authenticated Socket.IO, optional Redis adapter), PSI drift monitoring against training distributions, and graph-based mule/fan-out detection.
-- Hardened the API against the OWASP API Top 10: zod strict validation, role checks re-read from the database, timing-safe login, token-bound sockets, helmet/CSP, audit logging. Covered by 59 automated tests and CI on GitHub Actions.
+- Hardened the API against the OWASP API Top 10: zod strict validation, role checks re-read from the database, timing-safe login, token-bound sockets, helmet/CSP, audit logging. Covered by 63 automated tests and CI on GitHub Actions.
 
 ## 60-second pitch
 

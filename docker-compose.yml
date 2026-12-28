@@ -2,7 +2,7 @@
 #   copy .env.docker.example .env   (fill in secrets)
 #   docker compose up -d --build
 #   docker compose run --rm backend node scripts/seed.js
-#   docker compose run --rm backend node scripts/registerModels.js v1.1.0
+#   docker compose run --rm backend node scripts/registerModels.js v1.2.0
 # App: http://localhost:8080   (only the web container publishes a port)
 #
 # The trained model is NOT in the image: ./ml/artifacts is mounted read-only. Train it first (see README).
@@ -31,7 +31,7 @@ services:
   ml:
     build: ./ml
     environment:
-      MODEL_VERSION: ${MODEL_VERSION:-v1.1.0}
+      MODEL_VERSION: ${MODEL_VERSION:-v1.2.0}
       ML_API_KEY: ${ML_API_KEY:?set ML_API_KEY in .env}
       ML_WORKERS: ${ML_WORKERS:-2}
     volumes: ["./ml/artifacts:/app/artifacts:ro"]

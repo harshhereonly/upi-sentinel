@@ -43,6 +43,16 @@ def test_predict_returns_score_and_explanation():
 
 
 @needs_model
+def test_auto_explain_skips_shap_only_below_threshold():
+    with client(SMOKE) as c:
+        full = c.post("/predict", json=VALID).json()
+        auto = c.post("/predict?explain=auto", json=VALID).json()
+        assert auto["fraud_probability"] == full["fraud_probability"]
+        flagged = full["fraud_probability"] >= full["threshold_high_recall"]
+        assert auto["top_features"] == (full["top_features"] if flagged else [])
+
+
+@needs_model
 def test_validation_rejects_bad_input():
     with client(SMOKE) as c:
         assert c.post("/predict", json={**VALID, "hour_of_day": 25}).status_code == 422

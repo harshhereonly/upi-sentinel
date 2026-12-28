@@ -73,7 +73,7 @@ export default function TransactionDetail() {
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-2">
-              <Card title="Why the model scored it this way" subtitle="Top SHAP contributions (log-odds). Red pushes towards fraud, green away from it.">
+              <Card title="Why the model scored it this way" subtitle="Top SHAP contributions to the model score. Red pushes towards fraud, green away from it.">
                 {a?.explanation?.length ? (
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={a.explanation.map((e) => ({ ...e, label: featureLabel(e.feature) }))} layout="vertical" margin={{ left: 40 }}>
@@ -86,7 +86,7 @@ export default function TransactionDetail() {
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                ) : <p className="text-sm text-slate-500">No model explanation (ML unavailable).</p>}
+                ) : <p className="text-sm text-slate-500">No model explanation available.</p>}
               </Card>
 
               <Card title="Model inputs" subtitle="Computed only from transactions before this one">

@@ -28,6 +28,23 @@ describe('Socket.IO', () => {
     s.close();
   });
 
+  it('disconnects when the token expires and when an admin disables the user', async () => {
+    const jwt = require('jsonwebtoken');
+    const env = require('../../src/config/env');
+    const { user } = await makeUser('ANALYST');
+    const short = connect(jwt.sign({ sub: user._id }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: 2 }));
+    await new Promise((r) => short.on('connect', r));
+    await new Promise((r) => short.on('disconnect', r));
+
+    const admin = await makeUser('ADMIN');
+    const target = await makeUser('ANALYST');
+    const s = connect(target.token);
+    await new Promise((r) => s.on('connect', r));
+    const gone = new Promise((r) => s.on('disconnect', r));
+    expect((await api(admin.token).patch(`/api/users/${target.user._id}`, { isActive: false })).status).toBe(200);
+    await gone;
+  });
+
   it('pushes transaction:new (slim, no features) and alert:new to signed-in clients', async () => {
     const { token } = await makeUser('ANALYST');
     const s = connect(token);

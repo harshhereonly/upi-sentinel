@@ -76,3 +76,4 @@ jobs:
           docker build -t upi-sentinel-ml ./ml
           docker build -t upi-sentinel-backend ./backend
           docker build -t upi-sentinel-web ./frontend
+          docker build -f deploy/Dockerfile -t upi-sentinel-demo .

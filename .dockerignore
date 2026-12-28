@@ -1,0 +1,13 @@
+**/node_modules
+**/.env
+**/.venv
+**/dist
+**/__pycache__
+.git
+docs
+ml/data
+ml/reports
+ml/artifacts/*
+!ml/artifacts/v1.2.0
+kaggle
+*.log

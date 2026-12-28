@@ -56,12 +56,13 @@ The model is selected by **validation PR-AUC** (accuracy is meaningless at 0.13%
 
 | Model | Features | Test PR-AUC | Test ROC-AUC | Precision / Recall @ max-F1 threshold | Status |
 |---|---|---|---|---|---|
-| `v1.1.0` Random Forest | behavioural, **no transaction type** | 0.369 | 0.909 | 0.64 / 0.27 | **active** |
+| `v1.2.0` Random Forest | same classifier as v1.1.0; anomaly detector refitted on simulated traffic | 0.369 | 0.909 | 0.64 / 0.27 | **active** |
+| `v1.1.0` Random Forest | behavioural, **no transaction type** | 0.369 | 0.909 | 0.64 / 0.27 | superseded |
 | `v1.0.0` XGBoost | behavioural + type | 0.569 | 0.975 | 0.80 / 0.38 | retired |
 | `v1.0.0-balance` RF | + balance columns | ≈1.0 | ≈1.0 | — | **rejected: leakage** |
 
 Why the "worse" model is active:
-- **v1.0.0 learned a PaySim shortcut.** PaySim fraud only happens in TRANSFER and CASH_OUT, so it learned "TRANSFER means suspicious". UPI P2P payments map to TRANSFER, so on identical simulated normal traffic v1.0.0 flagged **65 of 440** as HIGH; v1.1.0 flagged **0**, while still flagging all 4 night payments to new payees.
+- **v1.0.0 learned a PaySim shortcut.** PaySim fraud only happens in TRANSFER and CASH_OUT, so it learned "TRANSFER means suspicious". UPI P2P payments map to TRANSFER, so on identical simulated normal traffic v1.0.0 flagged **65 of 440** as HIGH; v1.1.0 flagged **0**, while still flagging all 4 night payments to new payees. That traffic was daytime only: over a simulated 72 hours, v1.1.0 marks 7 of 480 normal payments HIGH and v1.2.0 marks 1, with about 37% at MEDIUM (no alert).
 - **The near-perfect balance model was rejected.** PaySim's balance columns encode how the simulator generates fraud, which is leakage, not a usable signal.
 - **Two thresholds are kept.** At the high-recall threshold (recall 0.83) precision is only 2.4%. That threshold is used to raise risk, not to auto-block.
 
@@ -83,12 +84,17 @@ cd ml
 .venv\Scripts\python -m src.train --version v1.1.0 --feature-set behavioural_no_type
 .venv\Scripts\python -m src.reference --version v1.1.0      # training distribution for drift monitoring
 ```
+The active `v1.2.0` is included in the repo. To rebuild it from v1.1.0:
+```powershell
+cd backend; node scripts/exportNormalFeatures.js normal.json
+cd ..\ml; .venv\Scripts\python -m src.refit_anomaly --base v1.1.0 --version v1.2.0 --normal ..\backend\normal.json
+```
 To check that the pipeline works without the real dataset, run `python -m src.make_sample` (FAKE data, meaningless scores).
 
 Run it in three terminals:
 ```powershell
 cd ml;       .venv\Scripts\python -m uvicorn service.main:app --port 8000 --workers 2
-cd backend;  npm run seed; npm run register-models -- v1.1.0; npm run dev
+cd backend;  npm run seed; npm run register-models -- v1.2.0; npm run dev
 cd frontend; npm run dev
 ```
 Open http://localhost:5173. Then open **Simulator**, generate some normal traffic, and try the `mule`, `velocity` and `night_new_payee` scenarios.
@@ -103,7 +109,7 @@ are in the repository. Self-registration always creates an ANALYST; only an admi
 copy .env.docker.example .env      # fill in JWT_SECRET, ML_API_KEY, demo passwords
 docker compose up -d --build       # mongo, redis, ml, backend, web → http://localhost:8080
 docker compose run --rm backend node scripts/seed.js
-docker compose run --rm backend node scripts/registerModels.js v1.1.0
+docker compose run --rm backend node scripts/registerModels.js v1.2.0
 ```
 The trained model is mounted read-only from `ml/artifacts`, not baked into the image. Deployment guide and production
 checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -112,9 +118,9 @@ checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 | Suite | Tests | Command |
 |---|---|---|
-| Backend: API, risk engine, workflows, security, sockets | 45 | `cd backend; npm test` |
+| Backend: API, risk engine, workflows, security, sockets | 48 | `cd backend; npm test` |
 | Frontend: masking, formatting, UI states | 7 | `cd frontend; npm test` |
-| ML: leakage checks + inference service | 7 | `cd ml; .venv\Scripts\python -m pytest -q` |
+| ML: leakage checks + inference service | 8 | `cd ml; .venv\Scripts\python -m pytest -q` |
 
 CI (`.github/workflows/ci.yml`) runs all three suites, plus lint, dependency audits and Docker image builds.
 [Security review and load test](docs/SECURITY_AND_TESTING.md): the measured bottleneck is ML scoring (~45–50 transactions/s on
@@ -134,7 +140,8 @@ a 12-thread laptop). Above that, transactions fall back safely to rules-only.
 
 - **Domain gap:** the model is trained on PaySim (simulated mobile money), not UPI. Drift monitoring shows significant PSI
   on almost every input against simulated UPI traffic. The real fix is retraining on representative labelled data.
-- **Anomaly score:** the Isolation Forest saturates near 1.0 on simulated traffic, for the same reason.
+- **Anomaly score:** the PaySim-fitted detector ranked simulated attacks as *less* unusual than normal traffic (AUC 0.13). v1.2.0 refits it on
+  simulated normal traffic (AUC 0.94 on a separate simulated run). That adapts it to the simulator; it says nothing about real UPI.
 - **Precision:** offline precision at the high-recall threshold is low (2.4%). The system is designed to prioritise alerts for human review, not to auto-block.
 - **Not yet on GitHub / not deployed:** the Docker stack is verified locally, but CI has not run on GitHub and nothing is deployed publicly.
 - **Account enumeration:** `register` reveals whether an email already exists; email verification is out of scope.

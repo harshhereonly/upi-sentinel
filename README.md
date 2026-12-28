@@ -13,6 +13,9 @@ FastAPI · scikit-learn · XGBoost · SHAP · Vitest · pytest · Docker · GitH
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
+**Live demo:** https://upi-sentinel-sq1k.onrender.com (free hosting: the first visit can take a minute or two, and data resets on restart).
+Register with any made-up email to look around.
+
 ## What it does
 
 | Area | Details |
@@ -143,7 +146,7 @@ a 12-thread laptop). Above that, transactions fall back safely to rules-only.
 - **Anomaly score:** the PaySim-fitted detector ranked simulated attacks as *less* unusual than normal traffic (AUC 0.13). v1.2.0 refits it on
   simulated normal traffic (AUC 0.94 on a separate simulated run). That adapts it to the simulator; it says nothing about real UPI.
 - **Precision:** offline precision at the high-recall threshold is low (2.4%). The system is designed to prioritise alerts for human review, not to auto-block.
-- **Not yet on GitHub / not deployed:** the Docker stack is verified locally, but CI has not run on GitHub and nothing is deployed publicly.
+- **Demo hosting:** the live demo runs on a free instance with very little CPU. When several people score payments at once, some fall back to rules-only.
 - **Account enumeration:** `register` reveals whether an email already exists; email verification is out of scope.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the phase-by-phase log.

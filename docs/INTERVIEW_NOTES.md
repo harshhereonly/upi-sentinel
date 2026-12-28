@@ -86,4 +86,4 @@ signal that it needs retraining on representative data.
 ## Things to say honestly if asked
 - Live traffic is simulated, and the model was trained on PaySim, so live "accuracy" can't be claimed.
 - Precision at the high-recall threshold is low (2.4%), so it is meant for prioritising alerts, not blocking.
-- The Docker stack runs locally; nothing is publicly deployed.
+- The public demo is a single free container with a throwaway database, not a production deployment.

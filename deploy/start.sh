@@ -3,7 +3,7 @@
 set -euo pipefail
 rand() { python -c 'import secrets; print(secrets.token_hex(48))'; }
 export JWT_SECRET="${JWT_SECRET:-$(rand)}" ML_API_KEY="${ML_API_KEY:-$(rand)}"
-export CLIENT_ORIGIN="${PUBLIC_URL:-http://localhost:$PORT}" ML_SERVICE_URL=http://127.0.0.1:8000 ML_TIMEOUT_MS="${ML_TIMEOUT_MS:-3000}"
+export CLIENT_ORIGIN="${PUBLIC_URL:-${RENDER_EXTERNAL_URL:-http://localhost:$PORT}}" ML_SERVICE_URL=http://127.0.0.1:8000 ML_TIMEOUT_MS="${ML_TIMEOUT_MS:-3000}"
 if [ -z "${MONGO_URI:-}" ]; then
   echo "MONGO_URI not set: using a bundled database. Data is lost when the container restarts."
   mongod --dbpath /data/db --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.25 --quiet > /tmp/mongod.log 2>&1 &

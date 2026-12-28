@@ -13,7 +13,7 @@ FastAPI · scikit-learn · XGBoost · SHAP · Vitest · pytest · Docker · GitH
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
-**Live demo:** https://upi-sentinel-sq1k.onrender.com (free hosting: the first visit can take a minute or two, and data resets on restart).
+**Live demo:** https://upi-sentinel-live.onrender.com (the page opens at once; the free backend behind it may need a minute or two to wake up, and its data resets on restart).
 Register with any made-up email to look around.
 
 ## What it does
@@ -122,7 +122,7 @@ checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 | Suite | Tests | Command |
 |---|---|---|
 | Backend: API, risk engine, workflows, security, sockets | 48 | `cd backend; npm test` |
-| Frontend: masking, formatting, UI states | 7 | `cd frontend; npm test` |
+| Frontend: masking, formatting, UI states, sleeping server | 9 | `cd frontend; npm test` |
 | ML: leakage checks + inference service | 8 | `cd ml; .venv\Scripts\python -m pytest -q` |
 
 CI (`.github/workflows/ci.yml`) runs all three suites, plus lint, dependency audits and Docker image builds.

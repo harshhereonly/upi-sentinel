@@ -64,7 +64,8 @@
 - Limitations pass (2026-12-28): model v1.2.0 (anomaly detector refitted; AUC 0.13 -> 0.94 on simulated traffic), on-demand SHAP,
   4xx no longer opens the ML circuit breaker, bearer tokens redacted from logs, single-container demo image + render.yaml.
 
-- Live demo (2026-12-28): https://upi-sentinel-sq1k.onrender.com (Render free plan, deploys automatically from main).
+- Live demo (2026-12-28): https://upi-sentinel-live.onrender.com (static frontend) with the backend at https://upi-sentinel-sq1k.onrender.com
+  (Render free plan, deploys automatically from main).
 
 ## Current phase
 - All 10 phases complete. Open items below need the user (Docker engine, GitHub, license choice).

@@ -19,6 +19,12 @@ async function start() {
   const io = await initSockets(server);
   server.listen(env.PORT, () => logger.info(`Backend listening on http://localhost:${env.PORT}`));
 
+  if (env.KEEP_AWAKE_URL) {
+    const ping = () => fetch(`${env.KEEP_AWAKE_URL}/api/health`, { signal: AbortSignal.timeout(30_000) })
+      .catch((err) => logger.warn({ err: err.message }, 'Keep-awake ping failed'));
+    setInterval(ping, env.KEEP_AWAKE_MINUTES * 60_000).unref();
+  }
+
   const shutdown = (sig) => {
     logger.info(`${sig} received, shutting down`);
     io.close();

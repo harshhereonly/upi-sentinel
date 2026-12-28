@@ -19,6 +19,10 @@ const schema = z.object({
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   // Single-container deployments: serve the built SPA from this folder.
   STATIC_DIR: z.string().optional(),
+  // Free hosts sleep without inbound traffic; when set, the app requests its own public address every
+  // KEEP_AWAKE_MINUTES. It only prevents sleep if that is shorter than the host's idle limit (15 min on Render free).
+  KEEP_AWAKE_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
+  KEEP_AWAKE_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
   // Load testing only; refused in production below.
   RATE_LIMIT_DISABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   SEED_ADMIN_EMAIL: z.string().email().optional(),

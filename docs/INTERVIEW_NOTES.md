@@ -11,7 +11,7 @@ project as a **simulated prototype**; do not imply production use, real UPI data
 - Designed fail-safe ML integration (1.5 s timeout, circuit breaker, rules-only fallback with a MEDIUM floor) so model outages never silently pass transactions as legitimate. Verified it under load with autocannon.
 - Found and fixed an ML serving bottleneck during load testing: training-time `n_jobs=-1` oversubscribed the CPU, so 94% of requests fell back. Single-row latency dropped from 56 ms to 17 ms, and every transaction at 10 concurrent clients was ML-scored.
 - Added real-time alerting (JWT-authenticated Socket.IO, optional Redis adapter), PSI drift monitoring against training distributions, and graph-based mule/fan-out detection.
-- Hardened the API against the OWASP API Top 10: zod strict validation, role checks re-read from the database, timing-safe login, token-bound sockets, helmet/CSP, audit logging. Covered by 63 automated tests and CI on GitHub Actions.
+- Hardened the API against the OWASP API Top 10: zod strict validation, role checks re-read from the database, timing-safe login, token-bound sockets, helmet/CSP, audit logging. Covered by 65 automated tests and CI on GitHub Actions.
 
 ## 60-second pitch
 

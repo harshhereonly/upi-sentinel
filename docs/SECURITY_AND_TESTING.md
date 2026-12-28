@@ -31,7 +31,7 @@ single Node process, ML service with 4 uvicorn workers). They are not capacity c
 | Suite | Count | Command |
 |---|---|---|
 | Backend (Vitest + supertest + socket.io-client) | 48 | `cd backend; npm test` |
-| Frontend (Vitest + Testing Library) | 7 | `cd frontend; npm test` |
+| Frontend (Vitest + Testing Library) | 9 | `cd frontend; npm test` |
 | ML pipeline + service (pytest) | 8 | `cd ml; .venv\Scripts\python -m pytest -q` |
 
 ## Load test (`backend/loadtest/run.js`, autocannon, 20 s per row, throwaway DB)

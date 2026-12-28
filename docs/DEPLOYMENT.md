@@ -64,7 +64,10 @@ either let Caddy be the only proxy (point it straight at the backend for `/api` 
 ## 3. Free single-container demo
 `deploy/Dockerfile` packs the SPA, backend, ML service and a MongoDB into one image (about 340–370 MB RAM in use). It fills itself with simulated
 traffic on start. Without `MONGO_URI` the data is lost on every restart; set it (e.g. MongoDB Atlas) to keep data.
-- **Render:** New → Blueprint → pick this repo (`render.yaml`). Free instances sleep when idle, so the first visit is slow.
+- **Render:** New → Blueprint → pick this repo (`render.yaml`). It creates two services: `upi-sentinel-live` (static frontend, never sleeps) and
+  `upi-sentinel` (backend container, sleeps after 15 idle minutes). The frontend wakes the backend and shows a waiting message.
+  At 0.1 CPU / 512 MB locally, the backend answered after 54 s, the model after 134 s, and the demo data finished after 314 s.
+- `KEEP_AWAKE_MINUTES` is 30, which does **not** prevent sleep on Render; a value under 15 does, at about 744 of the free monthly hours.
 - **Anywhere else:** `docker build -f deploy/Dockerfile -t upi-sentinel-demo . && docker run -p 7860:7860 upi-sentinel-demo`
 - Set `TRUST_PROXY_HOPS` to the host's real number of proxies, and `PUBLIC_URL` to the public address.
 - Admin account: set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. Visitors can register as analysts.

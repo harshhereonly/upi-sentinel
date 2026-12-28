@@ -1,17 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { authApi } from '../api/endpoints'
+import { useServerStatus } from './ServerStatusContext'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
+  const { ready } = useServerStatus()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(Boolean(localStorage.getItem('token')))
 
   // Restore session from a stored token (validated by the server, never trusted blindly).
   useEffect(() => {
-    if (!localStorage.getItem('token')) return
-    authApi.me().then((r) => setUser(r.data)).catch(() => localStorage.removeItem('token')).finally(() => setLoading(false))
-  }, [])
+    if (!ready || !localStorage.getItem('token')) return
+    // A 401 clears the token in the API client. Any other failure (server restarting) keeps it for the next visit.
+    authApi.me().then((r) => setUser(r.data)).catch(() => {}).finally(() => setLoading(false))
+  }, [ready])
 
   useEffect(() => {
     const onExpired = () => setUser(null)
